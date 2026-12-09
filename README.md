@@ -39,26 +39,26 @@ I have organized the repository into a React frontend, a Java Spring Boot backen
 
 ## Development status
 
-**Current milestone: project foundation / initial scaffold.**
+**Current milestone: interactive frontend preview.**
 
-The repository currently contains the starter applications, configuration files and documentation. The coding judge, application APIs, authentication, database integration and competitive programming functionality are not yet implemented. Build and security validation are pending.
+The repository contains an interactive React frontend, a Spring Boot starter, an execution-disabled judge starter, configuration files and technical documentation. All frontend workflows use local demo data. Real authentication, server APIs, database integration, code evaluation and server-enforced contests are not yet implemented. Build and security validation are pending.
 
 | Component | Current state |
 | --- | --- |
-| React + TypeScript frontend | Starter application and source directories added |
+| React + TypeScript frontend | Interactive 16-route frontend, responsive themes, editor and local state added |
 | Java 21 + Spring Boot backend | Application entry point and Maven configuration added |
 | Judge service | Independent Java module with execution-disabled placeholder |
 | PostgreSQL | Docker Compose service defined; API integration pending |
 | Language images | Java, Python, C/C++ and JavaScript base-image templates added |
 | Docker infrastructure | Development Dockerfiles and Compose configuration added |
-| GitHub Actions | Three manually triggered build workflow templates added |
+| GitHub Actions | Frontend build/test workflow configured; backend and judge workflow templates are manual |
 | Documentation | Architecture, database, API, security, roadmap and deployment notes added |
-| Authentication and authorization | Planned |
-| Problem library and Monaco Editor | Planned |
+| Authentication and authorization | Local demo identity UI; real authentication and authorization planned |
+| Problem library and Monaco Editor | 10 demo problems, search, filters, bookmarks and editor implemented |
 | Secure code execution and automated judging | Planned |
-| Contest management and leaderboards | Planned |
-| Performance analytics and admin dashboard | Planned |
-| Automated test suites and production deployment | Planned |
+| Contest management and leaderboards | Local registration, timer and illustrative rankings UI implemented |
+| Performance analytics and admin dashboard | Local activity analytics and unprotected admin preview implemented |
+| Automated test suites and production deployment | Frontend utility tests added; comprehensive testing and deployment planned |
 
 The status above reflects the repository, rather than an assumed completed application. I will update it as features are implemented and verified.
 
@@ -66,9 +66,9 @@ The status above reflects the repository, rather than an assumed completed appli
 
 | Layer | Technology | Status |
 | --- | --- | --- |
-| Frontend | React, TypeScript, Vite | Scaffold |
-| UI | Tailwind CSS, Inter, JetBrains Mono | Planned |
-| Code editor | Monaco Editor | Planned |
+| Frontend | React, TypeScript, Vite, React Router, Lucide | Interactive preview |
+| UI | Responsive CSS, Inter, JetBrains Mono, custom SVG logo | Implemented; Tailwind optional |
+| Code editor | Monaco Editor | Integrated into workspace; build validation pending |
 | Backend | Java 21, Spring Boot, Spring Web, Maven | Scaffold |
 | Database | PostgreSQL | Compose configuration |
 | Persistence | Spring Data JPA, Hibernate, Flyway | Planned |
@@ -77,7 +77,7 @@ The status above reflects the repository, rather than an assumed completed appli
 | Queue | Durable PostgreSQL jobs; RabbitMQ in advanced phase | Planned |
 | Caching | Redis | Advanced phase |
 | Live updates | Server-Sent Events or WebSocket | Planned |
-| Analytics | Recharts | Planned |
+| Analytics | CSS charts and local activity metrics | Frontend preview; Recharts optional |
 | API documentation | OpenAPI / Swagger | Planned |
 | Testing | JUnit, Mockito, Testcontainers, Vitest, Playwright | Planned; starter backend test dependency present |
 | DevOps | Git, GitHub, Docker Compose, GitHub Actions | Scaffold |
@@ -120,7 +120,7 @@ I am targeting a clean, developer-focused interface with dark and light modes. T
 | Discussions / settings | `/discussions`, `/settings` |
 | Admin dashboard | `/admin` |
 
-The current frontend is a minimal landing-page scaffold, not the finished interface. Actual screenshots will be added to [docs/screenshots](docs/screenshots/) after the UI is implemented.
+The current frontend implements all listed routes, including local demo account flows, an interactive problem library, Monaco workspace, local submissions, contests, leaderboard, analytics, discussions, settings and admin preview. The logo combines a road with code brackets. Screenshots and verified build results will be added after validation.
 
 ## System architecture
 
@@ -259,7 +259,7 @@ This is a conceptual schema; the migration directory has been created, but the d
 
 ## REST API design
 
-The following endpoints are proposed contracts for future implementation. They are not available in the current backend.
+The following endpoints are proposed contracts for future implementation. They are not available in the current backend; the frontend currently uses a local demo data layer.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -464,7 +464,7 @@ docker compose up --build
 
 | Service | Development address |
 | --- | --- |
-| React starter UI | http://localhost:5173 |
+| React frontend preview | http://localhost:5173 |
 | Spring Boot starter | http://localhost:8080 |
 | PostgreSQL | Internal Compose network |
 
@@ -505,11 +505,12 @@ The judge starter only prints a message indicating that execution is disabled. N
 
 ## Testing and continuous integration
 
-I have added separate manual GitHub Actions workflow templates for the frontend, backend and judge service. They are intended to build each module independently. Passing workflow results and automated test coverage have not yet been established.
+Separate GitHub Actions workflows are available. The frontend workflow runs unit tests and a production build for relevant pushes and pull requests, and can also be started manually. Backend and judge templates remain manual. Passing workflow results and overall test coverage have not yet been established.
 
 | Command | Purpose |
 | --- | --- |
-| `cd frontend && npm run build` | Build the starter frontend |
+| `cd frontend && npm install && npm run build` | Type-check and build the frontend |
+| `cd frontend && npm test` | Run frontend utility tests |
 | `cd backend && mvn verify` | Compile and run available backend checks |
 | `cd judge-service && mvn verify` | Compile and run available judge checks |
 
@@ -547,10 +548,12 @@ I am following a milestone-driven development plan, prioritizing a reliable judg
 - [x] Add React, Spring Boot and judge-service starter files.
 - [x] Add development Docker configuration, language image templates and CI templates.
 - [x] Document architecture, database design, API, security and deployment goals.
-- [ ] Validate starter builds and configure persistent storage.
-- [ ] Implement authentication, authorization and coding problem management.
+- [x] Add responsive frontend routes, custom logo, editor, demo problem library, local submission history, contests and analytics.
+- [x] Add frontend utility tests and build/test workflow.
+- [ ] Validate builds and configure backend persistent storage.
+- [ ] Connect real authentication, authorization and coding problem management APIs.
 - [ ] Implement and test the isolated judge and submission workflow.
-- [ ] Build contest, ranking and analytics features.
+- [ ] Connect contest, ranking and analytics features to authoritative server data.
 - [ ] Complete test suites, security review and reproducible deployment.
 - [ ] Publish a verified portfolio release with screenshots and demonstration video.
 

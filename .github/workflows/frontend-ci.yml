@@ -1,6 +1,14 @@
 name: Frontend CI
-# Manual while the scaffold is under development.
-on: workflow_dispatch
+on:
+  push:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  pull_request:
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/frontend-ci.yml'
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -15,4 +23,5 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
+      - run: npm test
       - run: npm run build
