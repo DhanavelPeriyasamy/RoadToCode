@@ -1,0 +1,5 @@
+import { describe,it,expect } from 'vitest';
+import { filterProblems,contestStatus,countdown } from '../src/utils/format';
+import { problems } from '../src/services/demoData';
+describe('problem filters',()=>{it('searches titles and tags case-insensitively',()=>expect(filterProblems(problems,'PAIR','All','All').map(p=>p.slug)).toContain('pair-sum'));it('combines difficulty and topic',()=>expect(filterProblems(problems,'','Hard','Graphs').map(p=>p.slug)).toEqual(['shortest-road']));it('returns nothing for unmatched search',()=>expect(filterProblems(problems,'zzzz','All','All')).toEqual([]));});
+describe('contest clock',()=>{const start='2026-12-10T10:00:00Z';const t=Date.parse(start);it('classifies boundaries',()=>{expect(contestStatus(start,90,t-1)).toBe('Upcoming');expect(contestStatus(start,90,t)).toBe('Live');expect(contestStatus(start,90,t+90*60000)).toBe('Ended');});it('formats and clamps time',()=>{expect(countdown(3661000,0)).toBe('01:01:01');expect(countdown(0,1000)).toBe('00:00:00');});});
