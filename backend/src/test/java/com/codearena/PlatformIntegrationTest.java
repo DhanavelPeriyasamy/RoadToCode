@@ -57,4 +57,24 @@ class PlatformIntegrationTest {
   mvc.perform(delete("/api/bookmarks/pair-sum").header("Authorization",bearer(s))).andExpect(status().isNoContent());
   mvc.perform(post("/api/discussions").header("Authorization",bearer(s)).contentType(MediaType.APPLICATION_JSON).content("{\"title\":\"Algorithm strategy\",\"body\":\"Explain your complexity.\"}")).andExpect(status().isCreated());
  }
+
+ @Test void administratorCanPublishEditAndInspectPrivateCases() throws Exception {
+  var account=register();
+  db.sql("UPDATE users SET role='ADMIN' WHERE username=?").param(account.name()).update();
+  var signedIn=mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("email",account.name()+"@example.org","password","Integration-password-2026!")))).andExpect(status().isOk()).andExpect(jsonPath("$.profile.role").value("ADMIN")).andReturn();
+  String admin="Bearer "+json.readTree(signedIn.getResponse().getContentAsString()).get("accessToken").asText();
+  String slug="admin-check-"+UUID.randomUUID().toString().substring(0,8);
+  Map<String,Object> problem=new HashMap<>();
+  problem.put("slug",slug);problem.put("title","Addition check");problem.put("description","Read two integers and print their sum.");problem.put("difficulty","Easy");problem.put("tags",List.of("Mathematics"));problem.put("constraints",List.of("Two integers"));
+  problem.put("examples",List.of(Map.of("input","1 2","output","3","hidden",false),Map.of("input","101 103","output","204","hidden",true)));
+  var created=mvc.perform(post("/api/admin/problems").header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(problem))).andExpect(status().isCreated()).andExpect(jsonPath("$.examples.length()").value(1)).andReturn();
+  long id=json.readTree(created.getResponse().getContentAsString()).get("id").asLong();
+  mvc.perform(get("/api/admin/problems/"+id+"/test-cases").header("Authorization",admin)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2)).andExpect(jsonPath("$[1].hidden").value(true));
+  mvc.perform(get("/api/admin/problems/"+id+"/test-cases").header("Authorization",bearer(register()))).andExpect(status().isForbidden());
+  mvc.perform(get("/api/problems/"+slug)).andExpect(status().isOk()).andExpect(jsonPath("$.examples.length()").value(1));
+  problem.put("title","Updated addition check");problem.put("examples",List.of());
+  mvc.perform(put("/api/admin/problems/"+id).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(problem))).andExpect(status().isOk()).andExpect(jsonPath("$.title").value("Updated addition check"));
+  mvc.perform(get("/api/admin/problems/"+id+"/test-cases").header("Authorization",admin)).andExpect(status().isOk()).andExpect(jsonPath("$.length()").value(2));
+  mvc.perform(get("/")).andExpect(status().isOk()).andExpect(jsonPath("$.service").value("RoadToCode API"));
+ }
 }
