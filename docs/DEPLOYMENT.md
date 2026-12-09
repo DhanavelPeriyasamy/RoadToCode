@@ -12,7 +12,7 @@ Deploy PostgreSQL and the Java backend to infrastructure that supports persisten
 
 Vercel serves the frontend only. Set VITE_API_URL to the deployed backend HTTPS origin, then redeploy the frontend. CORS_ORIGINS must list the exact frontend origins, separated by commas. Do not expose JWT_SECRET or database credentials as frontend variables.
 
-The execution worker is a separate deployment and is not enabled in the Compose stack. Queue entries remain pending until an isolated worker is connected.
+The judge is a separate deployment on a dedicated Linux execution host. Queue entries remain pending until that worker is connected.
 
 ## Neon PostgreSQL
 
@@ -44,3 +44,33 @@ For Render, set DATABASE_URL to jdbc:postgresql://DIRECT_HOST/DATABASE?sslmode=v
 ## Production website routing
 
 Vercel forwards /api requests to https://roadtocode-um21.onrender.com. The SPA fallback handles browser routes including /login, /register and /admin. VITE_API_URL can override the proxy for a separately deployed frontend. No database secrets are required by Vercel. Configure Render with the Neon connection and allow the exact website origin.
+
+## Dedicated judge host
+
+Do not deploy the Docker-controlling judge as a regular Render web service or Vercel function. Provision a dedicated Linux VM with at least 2 vCPUs, 4 GiB RAM and sufficient storage; increase capacity based on measured workloads. Install Docker Engine and Compose, install and register gVisor runsc using the official guide: https://gvisor.dev/docs/user_guide/quick_start/docker/. Confirm `docker info` lists runsc. Apply all security controls in docs/SECURITY.md; do not share this host with the API.
+
+1. Clone the repository at the tested commit. Review and pin trusted execution-image digests before accepting arbitrary submissions.
+2. Build the four images: `bash infrastructure/scripts/build-execution-images.sh`.
+3. Run fixture tests under gVisor before connecting to production: `RTC_SANDBOX_TEST=true RTC_TEST_RUNTIME=runsc mvn -B -f judge-service/pom.xml verify`. Database tests are disabled unless RTC_QUEUE_TEST=true and a disposable database is configured. Never set them against production.
+4. In Neon create a restricted SQL LOGIN role rtc_judge (not a member of neon_superuser or any owner role), grant connect on the intended database, then execute infrastructure/scripts/prepare-judge-role.sql as database owner after Flyway migrations. Use a separate strong password.
+5. Create a private file .env.judge (chmod 600). Set the keys below. Do not commit it.
+6. Start with `docker compose --env-file .env.judge -f docker-compose.judge.yml up -d --build`. On this dedicated host only, the trusted worker controls the Docker socket. User programs never receive this socket.
+7. Install the reaper timer with the repository checked out under /opt/roadtocode: copy infrastructure/scripts/rtc-reaper.{service,timer} to /etc/systemd/system/, then systemctl daemon-reload and systemctl enable --now rtc-reaper.timer. Confirm it runs and cleans only stale labeled execution containers.
+8. Verify logs with docker compose --env-file .env.judge -f docker-compose.judge.yml logs --tail=50 judge. On a staging database, submit a correct solution, a wrong solution and a custom run through the web UI; check final status, counts and private-data protection. Inspect queue aggregates using infrastructure/scripts/queue-status.sql.
+
+| Runner environment key | Value |
+| --- | --- |
+| JUDGE_DATABASE_URL | jdbc:postgresql://DIRECT_NEON_HOST/neondb?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&channelBinding=require |
+| JUDGE_DATABASE_USER | rtc_judge |
+| JUDGE_DATABASE_PASSWORD | Restricted role password from Neon |
+| DOCKER_GID | Numeric group ID of /var/run/docker.sock (stat -c %g /var/run/docker.sock) |
+
+The standalone worker can also be packaged with mvn -B -f judge-service/pom.xml package and run with java -jar judge-service/target/judge.jar on that same dedicated host.
+
+## Local gateway and monitoring
+
+Use `docker compose --profile gateway --profile monitoring up -d --build`. The optional gateway listens only on localhost:8081 and Prometheus on localhost:9090. Blackbox exporter monitors frontend and backend health; the alert rule is visible in Prometheus but notifications require an Alertmanager integration. Never publish the monitoring interface unauthenticated. These local monitoring targets do not automatically monitor Vercel, Render or the external runner. Configure separate hosted monitoring and alerts for production.
+
+## Rollback
+
+Stop the dedicated worker with docker compose --env-file .env.judge -f docker-compose.judge.yml down. In-flight jobs recover through expiring leases when a compatible worker returns; no database deletion is needed. Redeploy the previous known-good application commit if necessary. Preserve the imported production problems and submissions.

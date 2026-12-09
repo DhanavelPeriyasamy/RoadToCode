@@ -1,13 +1,13 @@
 # Engineering milestones
 
-- [x] Repository structure, branding and frontend routes.
-- [x] Spring Boot controllers, services, JDBC repositories and typed contracts.
-- [x] PostgreSQL schema migrations and practice library.
-- [x] Authentication, profile management and administrator authorization.
-- [x] Persistent submission queue, contest registration and ranking queries.
-- [x] Frontend API client and account, administration and submission integration.
-- [x] Integration test source and CI configuration.
-- [ ] Confirm frontend and backend CI results.
-- [ ] Implement isolated judge worker, leases, execution limits and verified verdict persistence.
-- [ ] Complete end-to-end evaluation tests and security review.
-- [ ] Deploy backend, database and hardened worker; verify public application.
+- [x] Repository structure, responsive branding, authentication and administrator screens.
+- [x] Spring Boot REST API, PostgreSQL migrations, transactional submission queue and contest scoring.
+- [x] Production problem bank imported independently into Neon; private cases excluded from source control.
+- [x] Judge compiler, executor, sandbox, evaluator and fenced queue worker implementation.
+- [x] Four language execution images and automated fixture tests.
+- [x] Dedicated runner Compose, cleanup timer, restricted database grants and availability monitoring configuration.
+- [ ] Verify CI for the judge implementation and complete gVisor staging-host tests.
+- [ ] Provision dedicated Linux execution host, review image digests and harden security.
+- [ ] Deploy the worker with its restricted Neon role; verify public end-to-end verdicts.
+- [ ] Independent security review, rate limiting at the edge, load testing and measured peak memory telemetry.
+- [ ] Optional: autoscaling, per-problem limits, custom starter templates, richer editor diagnostics.

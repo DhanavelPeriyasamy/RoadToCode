@@ -1,0 +1,8 @@
+[Unit]
+Description=Periodic RoadToCode sandbox cleanup
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+Persistent=true
+[Install]
+WantedBy=timers.target

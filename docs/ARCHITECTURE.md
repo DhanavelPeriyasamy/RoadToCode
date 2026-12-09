@@ -1,7 +1,23 @@
 # RoadToCode architecture
 
-React and TypeScript provide the web application. The frontend API client manages short-lived bearer sessions and automatic refresh. Spring Boot provides REST controllers, validated DTOs, service-layer business rules, Spring Security and parameterized JDBC repositories.
+## Service topology
 
-PostgreSQL is the authoritative store. Flyway controls schema migrations. Submissions and their judge jobs are persisted together in a single transaction. A separate execution worker will claim jobs and persist results. The API deliberately does not invoke compilers or execute source code.
+```mermaid
+flowchart TD
+ B[Browser / React / Monaco] --> V[Vercel]
+ V --> A[Render Spring Boot API]
+ A --> P[(Neon PostgreSQL)]
+ P --> W[Dedicated Linux judge worker]
+ W --> C[Isolated compilation container]
+ W --> R[Fresh execution container per case]
+ R --> W
+ W --> P
+```
 
-Docker Compose connects the frontend, API and database on a private network. Only local frontend and backend ports are bound. Production deployment separates web/API infrastructure from hardened evaluation hosts and restricts database access by role.
+The API validates account ownership and admissions, persists a submission and judge job in one transaction, and returns HTTP 202. The judge uses a separate database identity and a two-minute renewable lease. PostgreSQL row locking with SKIP LOCKED permits multiple workers. The monotonically increasing attempt number fences stale workers. Results and the final state commit atomically. Infrastructure failures retry up to three attempts; expired exhausted leases become INTERNAL_ERROR. The worker runs one job at a time.
+
+Compilation uses a language-specific sandbox. A bounded base64-encoded artifact is transported over stdin/stdout; no untrusted archive is extracted on the host. Each evaluation starts a separate sandbox with the artifact and a single input. The expected answer never enters a sandbox. The host evaluator compares JSON with arbitrary-precision numeric handling; legacy plain-text cases use trimmed exact matching. Evaluation stops on the first failure. A custom run stores bounded user output; submitted solutions expose only aggregate verdicts.
+
+Limits: 64 KiB source, 64 KiB output (stdout and stderr each), 30-second compile, 8-second per-case wall deadline, 8-minute job deadline, 512 MiB compile / 256 MiB execute, one CPU, 64 PIDs, bounded tmpfs. Runtime is observed wall time including container start; peak memory is not measured. User code is never executed by the web/API host.
+
+Local Compose includes optional gateway and HTTP availability monitoring. Production frontend, API and database remain separate from the dedicated execution host. See [deployment](DEPLOYMENT.md) and [security](SECURITY.md).

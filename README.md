@@ -29,7 +29,7 @@ I am building RoadToCode to bring algorithm practice, source-code submissions, t
 | Community | Authenticated discussion publishing |
 | Infrastructure | Docker Compose, PostgreSQL, Flyway, CI workflows, health endpoints |
 
-**Execution boundary:** The API queues work; it does not run submitted programs. The separate judge worker must be connected to consume jobs and persist verified verdicts. Without the worker, submissions remain queued. No fabricated results are displayed. Production deployment also requires TLS, a hardened execution environment and operational security review.
+**Execution boundary:** The API queues work; it does not run submitted programs. The separate Java judge worker claims jobs using renewable leases, compiles and evaluates in isolated containers, and persists verdicts. It must be deployed on a dedicated hardened Linux host with gVisor. Without the worker, submissions remain queued. No fabricated results are displayed. Public execution requires TLS, staging tests and an independent security review.
 
 ## Architecture
 
@@ -39,11 +39,15 @@ flowchart TD
   API --> Auth[Spring Security / JWT]
   API --> DB[(PostgreSQL)]
   DB --> Jobs[Durable judge jobs]
-  Jobs -. Worker integration .-> Worker[Isolated judge service]
-  Worker -. Verified verdicts .-> DB
+  Jobs --> Worker[Isolated judge service]
+  Worker --> DB
 ```
 
 The persistence layer uses Spring JDBC for explicit parameterized SQL and transactional queue and scoring operations. Flyway owns schema evolution. Java records define typed API contracts. The frontend consumes server APIs and retains code drafts on the device. Dedicated account pages and role-protected administration support problem publishing, editing, private test cases and contest scheduling. The public library is served by PostgreSQL, not bundled data.
+
+## Judge engine
+
+Java 21, Python 3.12, C++20 and Node.js 22 are supported by separate execution images. Compilation is isolated; each test runs in a new network-disabled container. See [deployment instructions](docs/DEPLOYMENT.md#dedicated-judge-host) and [execution security](docs/SECURITY.md). The production worker must be hosted separately from Render and Vercel. Current deployment status must be verified on the actual hosts.
 
 ## Getting started
 
@@ -83,7 +87,7 @@ RoadToCode/
 │   │   └── exception/
 │   ├── src/main/resources/db/migration/
 │   └── src/test/
-├── judge-service/       Independent evaluation service boundary
+├── judge-service/       Independent Java judge worker
 ├── execution-images/    Language runtime images
 ├── infrastructure/      Infrastructure configuration
 ├── docs/                Engineering documentation

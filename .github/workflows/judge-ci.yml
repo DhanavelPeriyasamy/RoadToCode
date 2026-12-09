@@ -1,18 +1,69 @@
 name: Judge CI
-# Manual until service tests are configured.
-on: workflow_dispatch
+on:
+  push:
+    branches: [main]
+    paths: ['judge-service/**','execution-images/**','infrastructure/**','docker-compose.judge.yml','.github/workflows/judge-ci.yml','backend/src/main/resources/db/migration/**']
+  pull_request:
+    paths: ['judge-service/**','execution-images/**','infrastructure/**','docker-compose.judge.yml','.github/workflows/judge-ci.yml','backend/src/main/resources/db/migration/**']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: judge-service
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: judge_test
+          POSTGRES_USER: judge_test
+          POSTGRES_PASSWORD: ci-only-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U judge_test -d judge_test"
+          --health-interval 5s --health-timeout 5s --health-retries 15
+    env:
+      RTC_QUEUE_TEST: 'true'
+      RTC_TEST_DB_URL: jdbc:postgresql://localhost:5432/judge_test
+      RTC_TEST_DB_USER: judge_test
+      RTC_TEST_DB_PASSWORD: ci-only-password
+      RTC_SANDBOX_TEST: 'true'
+      RTC_TEST_RUNTIME: runc
+      PGPASSWORD: ci-only-password
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
-      - run: mvn -B verify
+          cache: maven
+          cache-dependency-path: judge-service/pom.xml
+      - name: Load isolated test database schema
+        run: |
+          for migration in backend/src/main/resources/db/migration/V*.sql; do
+            psql -h localhost -U judge_test -d judge_test -v ON_ERROR_STOP=1 -f "$migration"
+          done
+      - name: Build all four execution images
+        run: bash infrastructure/scripts/build-execution-images.sh
+      - name: Verify worker and trusted fixture execution
+        working-directory: judge-service
+        run: mvn -B verify
+      - name: Package worker container
+        run: docker build -t roadtocode-judge:1 ./judge-service
+      - name: Validate runner compose
+        env:
+          JUDGE_DATABASE_URL: jdbc:postgresql://example.invalid/db?sslmode=verify-full
+          JUDGE_DATABASE_USER: judge_role
+          JUDGE_DATABASE_PASSWORD: ci-only-placeholder
+          DOCKER_GID: '999'
+        run: docker compose -f docker-compose.judge.yml config --quiet
+      - name: Remove execution containers
+        if: always()
+        run: |
+          docker ps -aq --filter label=com.roadtocode.execution=true | xargs -r docker rm -f
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: judge-test-reports
+          path: judge-service/target/surefire-reports/

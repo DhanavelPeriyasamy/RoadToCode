@@ -1,0 +1,10 @@
+groups:
+  - name: roadtocode-availability
+    rules:
+      - alert: RoadToCodeEndpointUnavailable
+        expr: probe_success == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "RoadToCode HTTP endpoint unavailable: {{ $labels.instance }}"

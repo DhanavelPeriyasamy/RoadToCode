@@ -1,0 +1,28 @@
+# Run on a separate, hardened Linux runner host with gVisor, never on the web/API host.
+services:
+  judge:
+    build: ./judge-service
+    restart: unless-stopped
+    init: true
+    user: "10001:10001"
+    group_add:
+      - "${DOCKER_GID:?Set dedicated runner Docker socket group ID}"
+    environment:
+      JUDGE_DATABASE_URL: "${JUDGE_DATABASE_URL:?Set JDBC URL with sslmode=verify-full}"
+      JUDGE_DATABASE_USER: "${JUDGE_DATABASE_USER:?Set restricted judge role}"
+      JUDGE_DATABASE_PASSWORD: "${JUDGE_DATABASE_PASSWORD:?Set judge role password}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=32m
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 512m
+    pids_limit: 128
+    logging:
+      driver: local
+      options:
+        max-size: "5m"
+        max-file: "3"

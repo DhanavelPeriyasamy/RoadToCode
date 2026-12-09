@@ -17,3 +17,7 @@ sandbox-data/
 execution-temp/
 
 .neon
+
+# Private runner configuration and problem-bank materials
+.env.judge
+.env.judge.*

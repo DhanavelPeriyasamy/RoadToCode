@@ -1,0 +1,6 @@
+[Unit]
+Description=Reap stale RoadToCode execution containers
+After=docker.service
+[Service]
+Type=oneshot
+ExecStart=/opt/roadtocode/infrastructure/scripts/reap-stale-sandboxes.sh

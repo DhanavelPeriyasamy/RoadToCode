@@ -8,6 +8,8 @@ Flyway migrations in backend/src/main/resources/db/migration create the schema a
 - submissions, judge_jobs, submission_results, queue_control: persistent queue, ownership, verdicts, worker state and capacity synchronization.
 - discussions: authenticated community posts.
 
-Foreign keys and uniqueness constraints protect relationships. Submission creation and queue insertion are atomic. The service locks the queue capacity row before admitting work. Hidden test cases are not exposed in public problem responses. No public endpoint can set a verdict. The judge worker must implement lease, recovery and verdict transactions using a separately scoped database identity.
+Foreign keys and uniqueness constraints protect relationships. Submission creation and queue insertion are atomic. The service locks the queue capacity row before admitting work. Hidden test cases are not exposed in public problem responses. No public endpoint can set a verdict. The judge worker implements renewable leases, attempt fencing, bounded retries and atomic result transactions using a separately scoped database identity. Historical problem IDs remain stable; the active library is ordered by ID and displayed with consecutive positions. The production library has 100 active problems and 2,500 imported cases; the earlier ten are archived. Private cases are not stored in the public repository.
 
 Global rankings aggregate distinct accepted problems; contest rankings aggregate each participant's first accepted submission per contest problem.
+
+Create a non-owner LOGIN role for the worker and apply infrastructure/scripts/prepare-judge-role.sql. This grants only queue and verdict access; the worker cannot modify accounts, problems or case contents. Do not run CI tests on production.

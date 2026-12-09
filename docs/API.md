@@ -36,7 +36,7 @@ Base path: /api. JSON requests and responses. Private routes use Authorization: 
 
 Registration requires username, email and password. Login requires email and password. Both return accessToken, refreshToken and profile. Refresh accepts refreshToken and rotates it.
 
-Submission requests require problemId, language and sourceCode. Custom runs also require input. A valid request returns HTTP 202 with an id and QUEUED status. The worker integration is required to produce evaluation results.
+Submission requests require problemId, language and sourceCode. Custom runs also require input. A valid request returns HTTP 202 with an id and QUEUED status. The separate judge worker produces PROCESSING and terminal verdicts. Poll the owner-scoped submission endpoint. Terminal statuses include ACCEPTED, WRONG_ANSWER, COMPILATION_ERROR, RUNTIME_ERROR, TIME_LIMIT_EXCEEDED, MEMORY_LIMIT_EXCEEDED, OUTPUT_LIMIT_EXCEEDED, INTERNAL_ERROR and COMPLETED (custom run). Private case contents and stdout are not returned for full submissions. Evaluation stops after the first failed case, so passedCount counts successful cases before that failure. Runtime is wall-clock measurement including sandbox startup; memoryKb is null until peak memory measurement is implemented.
 
 Contest registration closes when the contest starts; submissions require an active contest, registration and problem membership. Scores count accepted solutions once per problem, with elapsed minutes and username as tie-breakers.
 

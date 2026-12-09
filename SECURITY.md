@@ -1,3 +1,5 @@
 # Security policy
 
-This repository is an application with execution disabled. Arbitrary code execution is disabled. Do not deploy it as a public online judge. Report vulnerabilities privately to the repository owner; do not disclose exploit details publicly before remediation. See [security design](docs/SECURITY.md).
+Report vulnerabilities privately to the repository owner through GitHub Security Advisories or the maintainer's contact channel. Do not post exploitable details or private evaluation data publicly before remediation.
+
+RoadToCode includes a separate judge implementation. Public execution is not approved solely by the existence of this code or passing fixture tests. Use the dedicated hardened runner design, gVisor, least-privilege credentials, operational monitoring and independent review described in [docs/SECURITY.md](docs/SECURITY.md). Never execute arbitrary submissions on the API server.
