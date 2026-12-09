@@ -1,4 +1,4 @@
-import type { Problem, Contest, Language } from '../types';
+import type { Problem } from '../../src/types';
 export const problems: Problem[] = [
  {id:1,slug:'pair-sum',title:'Pair Sum',difficulty:'Easy',tags:['Arrays','Hashing'],description:'Given an array of integers and a target, return two distinct zero-based indices whose values sum to the target. Exactly one valid pair exists.',constraints:['2 ≤ n ≤ 10,000','-10⁹ ≤ values and target ≤ 10⁹'],examples:[{input:'4\n2 7 11 15\n9',output:'0 1',explanation:'2 + 7 = 9.'}]},
  {id:2,slug:'mirror-word',title:'Mirror Word',difficulty:'Easy',tags:['Strings','Two Pointers'],description:'Determine whether a lowercase word reads the same forwards and backwards. Print true or false.',constraints:['1 ≤ length ≤ 100,000','Only lowercase English letters'],examples:[{input:'level',output:'true'},{input:'code',output:'false'}]},
@@ -10,12 +10,4 @@ export const problems: Problem[] = [
  {id:8,slug:'merge-routes',title:'Merge Routes',difficulty:'Medium',tags:['Sorting','Arrays'],description:'Merge overlapping closed intervals and output the resulting intervals sorted by their start.',constraints:['1 ≤ n ≤ 100,000','start ≤ end'],examples:[{input:'3\n1 4\n3 6\n8 9',output:'1 6\n8 9'}]},
  {id:9,slug:'shortest-road',title:'Shortest Road',difficulty:'Hard',tags:['Graphs','Heap'],description:'Given a directed weighted graph, find the shortest distance from vertex 1 to vertex n, or -1 if no path exists.',constraints:['1 ≤ n ≤ 100,000','Non-negative edge weights'],examples:[{input:'3 3\n1 2 4\n2 3 2\n1 3 9',output:'6'}]},
  {id:10,slug:'minimum-edit-route',title:'Minimum Edit Route',difficulty:'Hard',tags:['Strings','Dynamic Programming'],description:'Find the minimum number of insertions, deletions and substitutions needed to transform one word into another.',constraints:['1 ≤ each length ≤ 1,000'],examples:[{input:'road\ncode',output:'3'}]}
-];
-export const codeTemplates: Record<Language,string> = {java:'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n',python:'# Write your solution here\n',cpp:'#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your solution here\n    return 0;\n}\n',javascript:'// Write your solution here\nconst fs = require("fs");\nconst input = fs.readFileSync(0, "utf8");\n'};
-export const languageNames: Record<Language,string> = {java:'Java 21',python:'Python 3',cpp:'C++',javascript:'JavaScript'};
-const now = Date.now();
-export const contests: Contest[] = [
- {id:'sprint',name:'Weekly Practice Sprint',description:'Sharpen your fundamentals with three problems in 90 minutes.',startsAt:new Date(now+86400000).toISOString(),duration:90,problems:['pair-sum','balanced-brackets','maximum-streak']},
- {id:'algo',name:'Algorithm Highway Practice',description:'A mixed-difficulty challenge covering arrays and dynamic programming.',startsAt:new Date(now+5*86400000).toISOString(),duration:120,problems:['mirror-word','grid-paths','minimum-edit-route']},
- {id:'practice',name:'Practice Arena',description:'A timed practice challenge featuring mathematics, intervals and graphs.',startsAt:new Date(now-15*60000).toISOString(),duration:120,problems:['prime-check','merge-routes','shortest-road']}
 ];

@@ -40,3 +40,7 @@ Docker Desktop must be running. The Neon-specific Compose configuration starts o
 Visit http://localhost:5173 and http://localhost:8080/actuator/health. Confirm /api/problems returns records, register a dedicated test account, log in and save a bookmark; reload and confirm persistence. For production, prefer read-only smoke checks and test account writes on a separate development branch. To stop the local stack, use Ctrl+C or npm run neon:stop.
 
 For Render, set DATABASE_URL to jdbc:postgresql://DIRECT_HOST/DATABASE?sslmode=verify-full&sslfactory=org.postgresql.ssl.DefaultJavaSSLFactory&channelBinding=require, and set DATABASE_USER and DATABASE_PASSWORD separately. Set JWT_SECRET and the Vercel CORS origin. Do not include secrets in Vercel environment variables. The frontend only needs the backend HTTPS origin as VITE_API_URL.
+
+## Production website routing
+
+Vercel forwards /api requests to https://roadtocode-um21.onrender.com. The SPA fallback handles browser routes including /login, /register and /admin. VITE_API_URL can override the proxy for a separately deployed frontend. No database secrets are required by Vercel. Configure Render with the Neon connection and allow the exact website origin.

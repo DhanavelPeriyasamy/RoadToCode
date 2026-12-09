@@ -19,7 +19,7 @@ I am building RoadToCode to bring algorithm practice, source-code submissions, t
 
 | Component | Implementation |
 | --- | --- |
-| Web application | React, TypeScript, Monaco Editor, responsive themes, 16 application routes |
+| Web application | React, TypeScript, Monaco Editor, responsive themes, dedicated application routes |
 | Account management | Email/password registration and login, BCrypt password hashing, JWT access tokens, rotating refresh tokens, profile editing |
 | Access control | Spring Security, administrator role enforcement and submission ownership checks |
 | Problem library | PostgreSQL-backed challenges, public examples, protected test cases, bookmarks and administration |
@@ -43,7 +43,7 @@ flowchart TD
   Worker -. Verified verdicts .-> DB
 ```
 
-The persistence layer uses Spring JDBC for explicit parameterized SQL and transactional queue and scoring operations. Flyway owns schema evolution. Java records define typed API contracts. The frontend consumes server APIs and retains code drafts on the device.
+The persistence layer uses Spring JDBC for explicit parameterized SQL and transactional queue and scoring operations. Flyway owns schema evolution. Java records define typed API contracts. The frontend consumes server APIs and retains code drafts on the device. Dedicated account pages and role-protected administration support problem publishing, editing, private test cases and contest scheduling. The public library is served by PostgreSQL, not bundled data.
 
 ## Getting started
 

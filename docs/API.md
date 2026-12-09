@@ -31,7 +31,7 @@ Base path: /api. JSON requests and responses. Private routes use Authorization: 
 | POST | /discussions | Account |
 | POST | /admin/problems | Administrator |
 | PUT/DELETE | /admin/problems/{id} | Administrator |
-| POST | /admin/problems/{id}/test-cases | Administrator |
+| GET/POST | /admin/problems/{id}/test-cases | Administrator |
 | POST | /admin/contests | Administrator |
 
 Registration requires username, email and password. Login requires email and password. Both return accessToken, refreshToken and profile. Refresh accepts refreshToken and rotates it.

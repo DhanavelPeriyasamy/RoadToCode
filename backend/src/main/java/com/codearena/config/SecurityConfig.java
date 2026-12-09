@@ -38,6 +38,7 @@ public class SecurityConfig {
   return http.csrf(c->c.disable()).cors(c->{}).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.OPTIONS,"/**").permitAll()
     .requestMatchers("/actuator/health","/api/health").permitAll()
+    .requestMatchers(HttpMethod.GET,"/").permitAll()
     .requestMatchers(HttpMethod.POST,"/api/auth/register","/api/auth/login","/api/auth/refresh","/api/auth/logout").permitAll()
     .requestMatchers("/api/admin/**").hasRole("ADMIN")
     .requestMatchers(HttpMethod.GET,"/api/problems","/api/problems/*","/api/contests","/api/contests/*","/api/contests/*/leaderboard","/api/leaderboard","/api/users/*","/api/discussions").permitAll()

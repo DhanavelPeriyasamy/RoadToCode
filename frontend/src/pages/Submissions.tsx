@@ -3,7 +3,7 @@ import { api } from '../services/api';
 import type { Submission } from '../types';
 import { Link, useParams } from 'react-router-dom';
 import { useApp } from '../context/AppContext';
-import { languageNames } from '../services/practiceData';
+import { languageNames } from '../services/languages';
 import { formatDate } from '../utils/format';
 import { Empty, PageHeader, ServiceNotice } from '../components/UI';
 export function Submissions(){const {submissions}=useApp();return <><PageHeader eyebrow="ACTIVITY" title="Submission history" description="Review your saved solutions and evaluation status."/><ServiceNotice/><div className="panel table-wrap"><table><thead><tr><th>Problem</th><th>Language</th><th>Status</th><th>Submitted</th></tr></thead><tbody>{submissions.map(s=><tr key={s.id}><td><Link to={'/submissions/'+s.id}>{s.problem}</Link></td><td>{languageNames[s.language]}</td><td><span className={'difficulty '+('medium')}>{s.status.replaceAll('_',' ')}</span></td><td>{formatDate(s.createdAt)}</td></tr>)}</tbody></table>{!submissions.length&&<Empty>No submissions yet.</Empty>}</div></>;}

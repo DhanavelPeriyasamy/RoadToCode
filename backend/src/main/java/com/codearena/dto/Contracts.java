@@ -15,6 +15,7 @@ public final class Contracts {
  public record Example(String input,String output,String explanation){}
  public record Problem(long id,String slug,String title,String difficulty,List<String> tags,String description,List<String> constraints,List<Example> examples){}
  public record ProblemInput(@NotBlank @Pattern(regexp="[a-z0-9]+(?:-[a-z0-9]+)*") @Size(max=100) String slug,@NotBlank @Size(max=100) String title,@NotBlank @Size(max=10000) String description,@NotBlank @Pattern(regexp="Easy|Medium|Hard") String difficulty,@NotNull @Size(max=20) List<@NotBlank @Size(max=60) String> tags,@NotNull @Size(max=20) List<@NotBlank @Size(max=300) String> constraints,@NotNull @Size(max=20) List<@Valid TestInput> examples){}
+ public record AdminTestCase(long id,String input,String output,String explanation,boolean hidden){}
  public record TestInput(@NotNull @Size(max=64000) String input,@NotNull @Size(max=64000) String output,@Size(max=1000) String explanation,boolean hidden){}
  public record SubmissionInput(@NotNull @Positive Long problemId,@NotBlank @Pattern(regexp="java|python|cpp|javascript") String language,@NotBlank @Size(max=64000) String sourceCode,@Size(max=64000) String input){}
  public record Submission(UUID id,String problem,String slug,String language,String status,Instant createdAt,String code,String mode,Long runtimeMs,Long memoryKb,Integer passedCount,Integer totalCount,String output){}

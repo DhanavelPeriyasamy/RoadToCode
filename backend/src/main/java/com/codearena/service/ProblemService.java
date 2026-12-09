@@ -8,6 +8,7 @@ import java.util.List;
 public class ProblemService {
  private final ProblemRepository repo;
  public ProblemService(ProblemRepository repo){this.repo=repo;}
+ public List<AdminTestCase> cases(long id){repo.byId(id);return repo.cases(id);}
  public List<Problem> list(){return repo.all();}
  public Problem one(String slug){return repo.bySlug(slug);}
  @Transactional public Problem create(ProblemInput p){long id=repo.create(p);p.examples().forEach(t->repo.addCase(id,t));return repo.byId(id);}

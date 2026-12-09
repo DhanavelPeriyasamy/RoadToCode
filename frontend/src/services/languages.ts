@@ -1,0 +1,3 @@
+import type { Language } from '../types';
+export const codeTemplates: Record<Language,string> = {java:'import java.util.*;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner sc = new Scanner(System.in);\n        // Write your solution here\n    }\n}\n',python:'# Write your solution here\n',cpp:'#include <iostream>\nusing namespace std;\n\nint main() {\n    // Write your solution here\n    return 0;\n}\n',javascript:'// Write your solution here\nconst fs = require("fs");\nconst input = fs.readFileSync(0, "utf8");\n'};
+export const languageNames: Record<Language,string> = {java:'Java 21',python:'Python 3',cpp:'C++',javascript:'JavaScript'};
