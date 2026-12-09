@@ -4,7 +4,6 @@
 
 **Online Coding Judge & Competitive Programming Platform**
 
-![Status](https://img.shields.io/badge/Status-In%20Development-orange)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?logo=springboot&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)
@@ -15,7 +14,7 @@
 
 **Created and maintained by [Dhanavel Periyasamy](https://github.com/DhanavelPeriyasamy)**
 
-[Overview](#overview) · [Development status](#development-status) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Roadmap](#development-roadmap) · [Documentation](#documentation)
+[Overview](#overview) · [Development status](#development-status) · [Architecture](#system-architecture) · [Setup](#getting-started) · [Milestones](#engineering-milestones) · [Documentation](#documentation)
 
 ---
 
@@ -39,26 +38,26 @@ I have organized the repository into a React frontend, a Java Spring Boot backen
 
 ## Development status
 
-**Current milestone: interactive frontend preview.**
+**Current release: frontend and service foundations.**
 
-The repository contains an interactive React frontend, a Spring Boot starter, an execution-disabled judge starter, configuration files and technical documentation. All frontend workflows use local demo data. Real authentication, server APIs, database integration, code evaluation and server-enforced contests are not yet implemented. Build and security validation are pending.
+The repository contains an interactive React frontend, a Spring Boot initial, an execution-disabled judge initial, configuration files and technical documentation. Practice content and user activity currently use browser-local storage. Real authentication, server APIs, database integration, code evaluation and server-enforced contests are not yet implemented. Build and security validation are pending.
 
 | Component | Current state |
 | --- | --- |
 | React + TypeScript frontend | Interactive 16-route frontend, responsive themes, editor and local state added |
 | Java 21 + Spring Boot backend | Application entry point and Maven configuration added |
-| Judge service | Independent Java module with execution-disabled placeholder |
+| Judge service | Independent Java module with execution-disabled configuration |
 | PostgreSQL | Docker Compose service defined; API integration pending |
 | Language images | Java, Python, C/C++ and JavaScript base-image templates added |
 | Docker infrastructure | Development Dockerfiles and Compose configuration added |
 | GitHub Actions | Frontend build/test workflow configured; backend and judge workflow templates are manual |
 | Documentation | Architecture, database, API, security, roadmap and deployment notes added |
-| Authentication and authorization | Local demo identity UI; real authentication and authorization planned |
-| Problem library and Monaco Editor | 10 demo problems, search, filters, bookmarks and editor implemented |
-| Secure code execution and automated judging | Planned |
-| Contest management and leaderboards | Local registration, timer and illustrative rankings UI implemented |
-| Performance analytics and admin dashboard | Local activity analytics and unprotected admin preview implemented |
-| Automated test suites and production deployment | Frontend utility tests added; comprehensive testing and deployment planned |
+| Authentication and authorization | Local profile UI; account service integration outstanding |
+| Problem library and Monaco Editor | 10 coding problems, search, filters, bookmarks and editor |
+| Secure code execution and automated judging | Integration outstanding |
+| Contest management and leaderboards | Local practice registration, timer and rankings interface |
+| Performance analytics and admin dashboard | Local activity analytics and problem management interface; server authorization outstanding |
+| Automated test suites and production deployment | Frontend utility tests added; comprehensive testing and deployment outstanding |
 
 The status above reflects the repository, rather than an assumed completed application. I will update it as features are implemented and verified.
 
@@ -66,32 +65,32 @@ The status above reflects the repository, rather than an assumed completed appli
 
 | Layer | Technology | Status |
 | --- | --- | --- |
-| Frontend | React, TypeScript, Vite, React Router, Lucide | Interactive preview |
+| Frontend | React, TypeScript, Vite, React Router, Lucide | Interactive frontend |
 | UI | Responsive CSS, Inter, JetBrains Mono, custom SVG logo | Implemented; Tailwind optional |
 | Code editor | Monaco Editor | Integrated into workspace; build validation pending |
-| Backend | Java 21, Spring Boot, Spring Web, Maven | Scaffold |
+| Backend | Java 21, Spring Boot, Spring Web, Maven | foundation |
 | Database | PostgreSQL | Compose configuration |
-| Persistence | Spring Data JPA, Hibernate, Flyway | Planned |
-| Security | Spring Security, JWT, password hashing | Planned |
-| Judge | Java worker and Docker-based execution images | Scaffold; execution disabled |
-| Queue | Durable PostgreSQL jobs; RabbitMQ in advanced phase | Planned |
+| Persistence | Spring Data JPA, Hibernate, Flyway | Integration outstanding |
+| Security | Spring Security, JWT, password hashing | Integration outstanding |
+| Judge | Java worker and Docker-based execution images | foundation; execution disabled |
+| Queue | Durable PostgreSQL jobs; RabbitMQ in advanced phase | Integration outstanding |
 | Caching | Redis | Advanced phase |
-| Live updates | Server-Sent Events or WebSocket | Planned |
-| Analytics | CSS charts and local activity metrics | Frontend preview; Recharts optional |
-| API documentation | OpenAPI / Swagger | Planned |
-| Testing | JUnit, Mockito, Testcontainers, Vitest, Playwright | Planned; starter backend test dependency present |
-| DevOps | Git, GitHub, Docker Compose, GitHub Actions | Scaffold |
-| Monitoring and deployment | Spring Boot Actuator, Nginx, Linux worker infrastructure | Planned |
+| Live updates | Server-Sent Events or WebSocket | Integration outstanding |
+| Analytics | CSS charts and local activity metrics | Local analytics; Recharts optional |
+| API documentation | OpenAPI / Swagger | Integration outstanding |
+| Testing | JUnit, Mockito, Testcontainers, Vitest, Playwright | Additional tests outstanding; backend test dependency configured |
+| DevOps | Git, GitHub, Docker Compose, GitHub Actions | foundation |
+| Monitoring and deployment | Spring Boot Actuator, Nginx, Linux worker infrastructure | Integration outstanding |
 
-Starter dependency versions must be reviewed, updated and tested before a release.
+initial dependency versions must be reviewed, updated and tested before a release.
 
-## Planned platform features
+## Platform capabilities and integration scope
 
 | Module | Intended functionality |
 | --- | --- |
 | Authentication | Registration, login, password reset and role-based access |
 | Problem library | Difficulty levels, topic tags, constraints, examples, search and filters |
-| Coding workspace | Syntax highlighting, language selection, starter code and custom input |
+| Coding workspace | Syntax highlighting, language selection, initial code and custom input |
 | Online judge | Compilation, execution and automated comparison with expected outputs |
 | Submissions | Verdicts, test-case counts, history, runtime and memory statistics |
 | Contests | Scheduled competitions, registration, timers and server-side deadlines |
@@ -101,11 +100,11 @@ Starter dependency versions must be reviewed, updated and tested before a releas
 | Administration | Problem and test-case management, contest configuration and monitoring |
 | Community | Discussions, explanations, notifications and daily challenges |
 
-### Planned user interface
+### User interface
 
-I am targeting a clean, developer-focused interface with dark and light modes. The proposed dark palette uses `#0B1120` for the background, `#111827` for surfaces, `#6366F1` for primary actions, `#22C55E` for success and `#F43F5E` for errors.
+RoadToCode uses a clean, developer-focused interface with dark and light modes. The dark palette uses `#0B1120` for the background, `#111827` for surfaces, `#6366F1` for primary actions, `#22C55E` for success and `#F43F5E` for errors.
 
-| Page | Proposed route |
+| Page | Route |
 | --- | --- |
 | Landing | `/` |
 | Login / Registration | `/login`, `/register` |
@@ -120,11 +119,11 @@ I am targeting a clean, developer-focused interface with dark and light modes. T
 | Discussions / settings | `/discussions`, `/settings` |
 | Admin dashboard | `/admin` |
 
-The current frontend implements all listed routes, including local demo account flows, an interactive problem library, Monaco workspace, local submissions, contests, leaderboard, analytics, discussions, settings and admin preview. The logo combines a road with code brackets. Screenshots and verified build results will be added after validation.
+The frontend implements all listed routes, including local profile flows, an interactive problem library, Monaco workspace, local submissions, contests, leaderboard, analytics, discussions, settings and problem management. The logo combines a road with code brackets. Screenshots and verified build results will be added after validation.
 
 ## System architecture
 
-My architectural approach separates business logic, persistent data and the execution of submitted code. The following diagram describes the **target architecture**, not an already deployed system.
+My architectural approach separates business logic, persistent data and the execution of submitted code. The following diagram defines the architecture; the evaluation and data services still require integration.
 
 ```mermaid
 flowchart TD
@@ -152,7 +151,7 @@ flowchart TD
 
 The API must never execute submitted source code directly. The judge is intended to run on dedicated, isolated infrastructure with strictly scoped credentials.
 
-### Submission lifecycle — planned
+### Submission lifecycle
 
 ```mermaid
 sequenceDiagram
@@ -186,7 +185,7 @@ I plan to implement a common language-executor interface, with one strategy per 
 | C++ | G++ | Phase 2 |
 | JavaScript | Node.js | Phase 3 |
 
-The existing Dockerfiles are base-image templates only. They do not provide a working compiler service or a secure sandbox.
+The existing Dockerfiles define language runtime images. They do not provide a working compiler service or a secure sandbox.
 
 ### Expected verdicts
 
@@ -203,7 +202,7 @@ The existing Dockerfiles are base-image templates only. They do not provide a wo
 | OUTPUT_LIMIT_EXCEEDED | Output exceeded the permitted size |
 | INTERNAL_ERROR | Judge infrastructure failed |
 
-### Proposed resource limits
+### Execution resource requirements
 
 | Control | Starting target |
 | --- | --- |
@@ -218,7 +217,7 @@ The existing Dockerfiles are base-image templates only. They do not provide a wo
 | Process count | Restricted |
 | Cleanup | Remove temporary execution resources after every job |
 
-These are proposed settings, not measured or enforced limits in the current scaffold.
+These are configuration requirements; enforcement requires the evaluation service.
 
 ## Database design
 
@@ -255,11 +254,11 @@ erDiagram
     PROBLEMS ||--o{ CONTEST_PROBLEMS : appears_in
 ```
 
-This is a conceptual schema; the migration directory has been created, but the database tables and integrations have not yet been implemented. Hidden tests will not be returned to ordinary clients.
+The migration directory is present; schema migrations and persistence integration remain outstanding. Hidden tests will not be returned to ordinary clients.
 
 ## REST API design
 
-The following endpoints are proposed contracts for future implementation. They are not available in the current backend; the frontend currently uses a local demo data layer.
+The following contracts define the API integration scope. The frontend currently stores activity locally; these endpoints are not connected.
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
@@ -268,7 +267,7 @@ The following endpoints are proposed contracts for future implementation. They a
 | POST | `/api/auth/refresh` | Refresh a session |
 | GET | `/api/problems` | Browse and filter problems |
 | GET | `/api/problems/{slug}` | Read a problem |
-| POST | `/api/code/run` | Run sample/custom input |
+| POST | `/api/code/run` | Run example/custom input |
 | POST | `/api/submissions` | Queue a solution |
 | GET | `/api/submissions/{id}` | Read a submission result |
 | GET | `/api/submissions/me` | Read personal submission history |
@@ -285,7 +284,7 @@ The following endpoints are proposed contracts for future implementation. They a
 | DELETE | `/api/admin/problems/{id}` | Delete or archive a problem |
 | POST | `/api/admin/contests` | Create a contest |
 
-### Illustrative submission contract
+### Submission contract
 
 Request:
 
@@ -306,7 +305,7 @@ Expected immediate response — HTTP 202:
 }
 ```
 
-Example of a later result (illustrative data):
+Example response schema:
 
 ```json
 {
@@ -323,7 +322,7 @@ Example of a later result (illustrative data):
 
 My initial release target is 50 original or appropriately licensed coding problems with at least 500 test cases. I intend to cover mathematics, arrays, strings, searching, sorting, stacks, queues, hashing, linked lists, trees, graphs and dynamic programming.
 
-| Difficulty | Target problems | Proposed contest points |
+| Difficulty | Target problems | Contest point values |
 | --- | ---: | ---: |
 | Easy | 25 | 100 |
 | Medium | 18 | 200 |
@@ -334,7 +333,7 @@ Contest scoring will be calculated on the server. A participant should receive p
 
 ### Performance analytics
 
-I plan to track distinct problems solved, acceptance rate, difficulty distribution, topic-wise performance, coding streaks, language usage, runtime and memory trends, weekly progress and contest rankings. Metrics will be calculated from actual submissions, with infrastructure failures excluded from acceptance-rate calculations.
+The analytics design tracks distinct problems solved, acceptance rate, difficulty distribution, topic-wise performance, coding streaks, language usage, runtime and memory trends, weekly progress and contest rankings. Metrics will be calculated from actual submissions, with infrastructure failures excluded from acceptance-rate calculations.
 
 ## Repository structure
 
@@ -415,7 +414,7 @@ RoadToCode/
 └── README.md
 ```
 
-Empty package directories contain `.gitkeep` files. The Java namespace `com.codearena` and class `CodeArenaApplication` are retained from the initial scaffold; the public project name is RoadToCode.
+Empty package directories contain `.gitkeep` files. The Java namespace `com.codearena` and class `CodeArenaApplication` are retained from the initial foundation; the public project name is RoadToCode.
 
 ## Getting started
 
@@ -464,11 +463,11 @@ docker compose up --build
 
 | Service | Development address |
 | --- | --- |
-| React frontend preview | http://localhost:5173 |
-| Spring Boot starter | http://localhost:8080 |
+| React frontend | http://localhost:5173 |
+| Spring Boot initial | http://localhost:8080 |
 | PostgreSQL | Internal Compose network |
 
-The backend does not yet contain application endpoints or a PostgreSQL connection; a response such as HTTP 404 at its root is expected. The judge is not enabled by Compose. These setup commands describe the intended local scaffold workflow and have not yet been validated end to end.
+The backend does not yet contain application endpoints or a PostgreSQL connection; a response such as HTTP 404 at its root is expected. The judge is not enabled by Compose. These setup commands describe the intended local foundation workflow and have not yet been validated end to end.
 
 To stop the development environment:
 
@@ -493,7 +492,7 @@ cd backend
 mvn spring-boot:run
 ```
 
-Judge starter (from repository root):
+Judge initial (from repository root):
 
 ```bash
 cd judge-service
@@ -501,7 +500,7 @@ mvn package
 java -cp target/roadtocode-judge-0.1.0-SNAPSHOT.jar com.codearena.judge.JudgeApplication
 ```
 
-The judge starter only prints a message indicating that execution is disabled. No submitted code runs.
+The judge module reports its service availability. No submitted code runs until the execution service is implemented.
 
 ## Testing and continuous integration
 
@@ -514,50 +513,50 @@ Separate GitHub Actions workflows are available. The frontend workflow runs unit
 | `cd backend && mvn verify` | Compile and run available backend checks |
 | `cd judge-service && mvn verify` | Compile and run available judge checks |
 
-My planned testing strategy covers correct and incorrect solutions, compilation failures, execution budgets, hidden-test protection, authorization, expired sessions, duplicate scores, contest deadlines, concurrent jobs, interrupted workers, database outages and resource cleanup.
+My testing strategy covers correct and incorrect solutions, compilation failures, execution budgets, hidden-test protection, authorization, expired sessions, duplicate scores, contest deadlines, concurrent jobs, interrupted workers, database outages and resource cleanup.
 
 The first release targets are 50+ problems, 500+ test cases, 4–5 supported languages, 50+ automated tests, 80%+ core-service coverage and a verified controlled workload of 10+ concurrent submissions. These are goals, not achieved benchmarks.
 
 ## Security and deployment
 
 > [!IMPORTANT]
-> RoadToCode is an early development scaffold. It does not currently implement a secure sandbox and must not be deployed as a public service for executing untrusted code.
+> RoadToCode is an early development foundation. It does not currently implement a secure sandbox and must not be deployed as a public service for executing untrusted code.
 
 Docker alone is not an adequate security boundary for a public online judge. Before enabling public submissions, I plan to establish dedicated worker infrastructure, stronger sandbox isolation such as gVisor or microVMs, network restrictions, non-root execution, resource quotas, bounded output, safe temporary storage, least-privilege credentials, rate limiting and security tests. The Docker socket and application secrets must never be accessible to submitted programs.
 
-Local development is based on Docker Compose. The target deployment separates the public web/API host from the judge host and private data infrastructure. Until that design is implemented and reviewed, any public portfolio demo should be read-only or have execution disabled.
+Local development is based on Docker Compose. The target deployment separates the public web/API host from the judge host and private data infrastructure. Until that design is implemented and reviewed, any public portfolio practice should be read-only or have execution disabled.
 
 See [SECURITY.md](SECURITY.md) and [execution security design](docs/SECURITY.md).
 
-## Development roadmap
+## Engineering milestones
 
-I am following a milestone-driven development plan, prioritizing a reliable judge and core user workflow over optional features. The 30-day schedule is an estimate and may be extended for security, testing and deployment.
+The engineering milestones prioritize evaluation reliability, core workflows, security, testing and deployment.
 
-| Phase | Planned days | Deliverables |
+| Phase | Sequence (days) | Deliverables |
 | --- | --- | --- |
-| Foundation | 1–3 | Repository, starter modules, database integration and migrations |
+| Foundation | 1–3 | Repository, initial modules, database integration and migrations |
 | Authentication | 4–6 | User model, registration, JWT and protected routes |
 | Problem library | 7–9 | Problem CRUD, hidden tests, search and filters |
 | Judge engine | 10–15 | Java execution, evaluation, limits, queue and recovery |
 | Coding workspace | 16–18 | Monaco Editor, run/submit integration and history |
 | Contests | 19–22 | Registration, deadlines, scoring and leaderboards |
 | Analytics and admin | 23–25 | Profile, statistics, administration |
-| Release preparation | 26–30 | Tests, security checks, CI, documentation and demo |
+| Release preparation | 26–30 | Tests, security checks, CI, documentation and practice |
 
 - [x] Create public GitHub repository and project directory structure.
-- [x] Add React, Spring Boot and judge-service starter files.
+- [x] Add React, Spring Boot and judge-service initial files.
 - [x] Add development Docker configuration, language image templates and CI templates.
 - [x] Document architecture, database design, API, security and deployment goals.
-- [x] Add responsive frontend routes, custom logo, editor, demo problem library, local submission history, contests and analytics.
+- [x] Add responsive frontend routes, custom logo, editor, practice problem library, local submission history, contests and analytics.
 - [x] Add frontend utility tests and build/test workflow.
 - [ ] Validate builds and configure backend persistent storage.
 - [ ] Connect real authentication, authorization and coding problem management APIs.
 - [ ] Implement and test the isolated judge and submission workflow.
 - [ ] Connect contest, ranking and analytics features to authoritative server data.
 - [ ] Complete test suites, security review and reproducible deployment.
-- [ ] Publish a verified portfolio release with screenshots and demonstration video.
+- [ ] Publish a verified release with screenshots and product walkthrough.
 
-### Planned release milestones
+### Release milestones
 
 | Version target | Scope |
 | --- | --- |
@@ -568,7 +567,7 @@ I am following a milestone-driven development plan, prioritizing a reliable judg
 | v0.5.0 | Analytics and additional languages |
 | v1.0.0 | Tested and documented portfolio release |
 
-## Future enhancements
+## Extended capabilities
 
 After the core platform is stable, I would like to explore AI-assisted hints, time-complexity explanations, code similarity analysis, personalized recommendations, mock coding interviews, real-time collaboration, distributed judge workers, Redis-based leaderboard caching and centralized monitoring with Prometheus and Grafana.
 
@@ -581,8 +580,8 @@ Through RoadToCode, I aim to apply object-oriented programming, SOLID principles
 | Document | Description |
 | --- | --- |
 | [Architecture](docs/ARCHITECTURE.md) | Component responsibilities and system design |
-| [Database](docs/DATABASE.md) | Proposed entities and data integrity |
-| [API](docs/API.md) | Proposed REST contracts |
+| [Database](docs/DATABASE.md) | specified entities and data integrity |
+| [API](docs/API.md) | specified REST contracts |
 | [Security](docs/SECURITY.md) | Execution isolation and threat considerations |
 | [Roadmap](docs/ROADMAP.md) | Development milestones |
 | [Deployment](docs/DEPLOYMENT.md) | Local development and deployment strategy |
@@ -595,7 +594,7 @@ Suggestions, issue reports and focused pull requests are welcome. Please follow 
 ## Author
 
 **Dhanavel Periyasamy**  
-Aspiring Software Development Engineer
+Software Engineering Portfolio
 
 I created RoadToCode as a personal engineering project to deepen my understanding of Java development, full-stack applications, algorithms, system design and secure execution infrastructure. My objective is to build a platform whose architecture and implementation I can understand, explain, test and continuously improve.
 
@@ -605,7 +604,7 @@ I created RoadToCode as a personal engineering project to deepen my understandin
 
 ## License
 
-A license has not yet been selected. See [LICENSE](LICENSE) for the current placeholder. Public visibility does not itself grant an open-source license.
+Licensing terms have not been selected. See [LICENSE](LICENSE). Public visibility does not itself grant an open-source license.
 
 ---
 

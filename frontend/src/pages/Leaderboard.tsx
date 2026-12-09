@@ -1,4 +1,3 @@
-import { Trophy, Medal } from 'lucide-react';
-import { rankings } from '../services/demoData';
-import { PageHeader } from '../components/UI';
-export default function Leaderboard(){return <><PageHeader eyebrow="RANKINGS" title="Leaderboard" description="Illustrative global rankings — these are sample accounts, not live users."/><div className="podium">{[rankings[1],rankings[0],rankings[2]].map(r=><article className="panel podium-card" key={r.name}><Medal size={32}/><span className="eyebrow">RANK {rankings.indexOf(r)+1}</span><h2>{r.name}</h2><strong>{r.score.toLocaleString()} pts</strong></article>)}</div><div className="panel table-wrap"><table><thead><tr><th>Rank</th><th>Developer</th><th>Solved</th><th>Points</th></tr></thead><tbody>{rankings.map((r,i)=><tr key={r.name}><td>{i===0?<Trophy size={18} className="green"/>:'#'+(i+1)}</td><td>{r.name}</td><td>{r.solved}</td><td>{r.score.toLocaleString()}</td></tr>)}</tbody></table></div></>;}
+import { Trophy } from 'lucide-react';
+import { PageHeader, Empty } from '../components/UI';
+export default function Leaderboard(){return <><PageHeader eyebrow="RANKINGS" title="Leaderboard" description="Compare coding performance and contest results."/><section className="panel section"><Trophy size={38} className="purple"/><h2>Global rankings</h2><Empty>Rankings will appear when evaluated submissions are available.</Empty></section></>;}

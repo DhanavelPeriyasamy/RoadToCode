@@ -1,24 +1,31 @@
 # RoadToCode frontend
 
-React + TypeScript + Vite frontend with a responsive dark/light UI, original SVG logo (a road between code brackets), locally bundled Monaco Editor, problem filters, bookmarks, local submission history, contests, sample leaderboard, local analytics, demo identities, discussions, settings and an unprotected local admin preview.
+The RoadToCode web application is built with React, TypeScript and Vite. It includes responsive dark and light themes, a custom road-and-code logo, a Monaco coding workspace, searchable practice library, bookmarks, submission history, timed practice contests, rankings, analytics, profiles, discussions, settings and problem management.
 
-## Run locally
+## Local development
 
 Node.js 22 recommended.
 
-    npm install
-    npm run dev
+```bash
+npm install
+npm run dev
+```
 
-Open http://localhost:5173. To build: npm run build. To run utility tests: npm test.
+Open http://localhost:5173. Run `npm test` for utility tests and `npm run build` for the production bundle.
 
-## Design
+## Design system
 
-Dark background #0B1120, surface #111827, indigo #6366F1, green #22C55E and rose #F43F5E. Light theme is also available. Inter and JetBrains Mono have system fallbacks.
+Background #0B1120, surface #111827, indigo #6366F1, green #22C55E and rose #F43F5E. Inter and JetBrains Mono use system fallbacks.
 
-## Data and security
+## Service integration
 
-All demo state lives in browser localStorage. There is no real authentication, backend API integration, live ranking or judge execution. Run preview does not execute code; Save submission records a Not evaluated entry. Sample history and leaderboard data are labeled. Never enter secrets or real credentials. The admin screen is explicitly an unprotected local demo.
+User activity and practice registrations are stored on the device. Account authentication, protected administrator access, evaluation and server-backed rankings require backend integration. Submissions saved locally remain unevaluated, and rankings are empty until verified data is available. Do not enter credentials or sensitive information.
 
 ## Docker
 
-Build with docker build -t roadtocode-ui . and run docker run --rm -p 5173:5173 roadtocode-ui. Nginx serves the compiled application with a history fallback for React Router.
+```bash
+docker build -t roadtocode-ui .
+docker run --rm -p 5173:5173 roadtocode-ui
+```
+
+Nginx serves the compiled application and supports React Router history navigation.

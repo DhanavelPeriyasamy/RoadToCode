@@ -1,4 +1,4 @@
-# Development roadmap
+# Engineering milestones
 
 - [ ] Days 1–3: project foundation and database
 - [ ] Days 4–6: authentication and authorization
@@ -9,4 +9,4 @@
 - [ ] Days 23–25: analytics and administration
 - [ ] Days 26–30: tests, security, documentation and release
 
-Targets are aspirational, not completed features.
+Unchecked milestones indicate outstanding implementation work.
