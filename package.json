@@ -1,0 +1,15 @@
+{
+  "name": "roadtocode",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "install:frontend": "npm --prefix frontend install",
+    "build": "npm --prefix frontend run build",
+    "build:backend": "mvn -B -f backend/pom.xml -DskipTests package",
+    "test:neon": "node --test scripts/neon-env.test.mjs",
+    "neon:start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/neon-stack.mjs",
+    "neon:stop": "docker compose -f docker-compose.neon.yml down"
+  }
+}
