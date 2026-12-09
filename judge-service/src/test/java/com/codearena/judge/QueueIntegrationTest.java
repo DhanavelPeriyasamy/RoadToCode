@@ -1,7 +1,7 @@
 package com.codearena.judge;
 import com.codearena.judge.model.Models.*;
 import com.codearena.judge.worker.QueueRepository;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import java.sql.*;
 import java.util.*;

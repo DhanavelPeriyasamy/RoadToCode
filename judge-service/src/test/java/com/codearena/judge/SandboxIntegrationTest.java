@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class SandboxIntegrationTest {
  private final DockerSandbox sandbox=new DockerSandbox(System.getenv().getOrDefault("RTC_TEST_RUNTIME","runsc"),true);
  private Evaluation evaluate(Language language,String code,String expected)throws Exception{
-  sandbox.verify();return new Evaluator(new Compiler(sandbox),new Executor(sandbox)).evaluate(new Job(UUID.randomUUID(),1,1,language,code,"SUBMIT",null),List.of(new Test(1,"2",expected),new Test(2,"2",expected)));
+  sandbox.verify();return new Evaluator(new Compiler(sandbox),new Executor(sandbox)).evaluate(new Job(UUID.randomUUID(),1,1,language,code,"SUBMIT",null),List.of(new com.codearena.judge.model.Models.Test(1,"2",expected),new com.codearena.judge.model.Models.Test(2,"2",expected)));
  }
  @Test void allLanguages()throws Exception{
   Map<Language,String> sources=Map.of(Language.java,"import java.util.Scanner; public class Main {public static void main(String[] args){System.out.println(new Scanner(System.in).nextInt()*2);}}",Language.cpp,"#include <iostream>\nint main(){int x;std::cin>>x;std::cout<<x*2;}",Language.python,"print(int(input())*2)",Language.javascript,"console.log(Number(require('fs').readFileSync(0,'utf8'))*2)");
