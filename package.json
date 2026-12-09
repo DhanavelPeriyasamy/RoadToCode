@@ -10,6 +10,6 @@
     "build:backend": "mvn -B -f backend/pom.xml -DskipTests package",
     "test:neon": "node --test scripts/neon-env.test.mjs",
     "neon:start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/neon-stack.mjs",
-    "neon:stop": "docker compose -f docker-compose.neon.yml down"
+    "neon:stop": "node --env-file-if-exists=.env --env-file-if-exists=.env.local scripts/neon-stack.mjs down"
   }
 }

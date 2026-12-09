@@ -16,11 +16,11 @@ The execution worker is a separate deployment and is not enabled in the Compose 
 
 ## Neon PostgreSQL
 
-Use the existing Neon project and its intended branch. From the repository root:
+Use the existing Neon project and its intended branch. Substitute your organization and project IDs. From the repository root:
 
 ```bash
 npm install -g neon@latest
-neon init -y --org-id org-calm-waterfall-46423835 --project-id broad-bar-18413236 --branch production --services postgres
+neon init -y --org-id YOUR_ORG_ID --project-id YOUR_PROJECT_ID --branch production --services postgres
 neon deploy
 ```
 

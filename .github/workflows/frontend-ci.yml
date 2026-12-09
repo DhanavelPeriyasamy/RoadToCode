@@ -1,27 +1,21 @@
 name: Frontend CI
 on:
   push:
-    paths:
-      - 'frontend/**'
-      - '.github/workflows/frontend-ci.yml'
+    paths: ['frontend/**', 'package.json', 'scripts/neon-*.mjs', 'docker-compose.neon.yml', '.github/workflows/frontend-ci.yml']
   pull_request:
-    paths:
-      - 'frontend/**'
-      - '.github/workflows/frontend-ci.yml'
+    paths: ['frontend/**', 'package.json', 'scripts/neon-*.mjs', 'docker-compose.neon.yml', '.github/workflows/frontend-ci.yml']
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install
-      - run: npm test
+      - run: npm run install:frontend
+      - run: npm --prefix frontend test
+      - run: npm run test:neon
       - run: npm run build
