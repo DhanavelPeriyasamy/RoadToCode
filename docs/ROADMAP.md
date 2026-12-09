@@ -1,12 +1,13 @@
 # Engineering milestones
 
-- [ ] Days 1–3: project foundation and database
-- [ ] Days 4–6: authentication and authorization
-- [ ] Days 7–9: problem library and test cases
-- [ ] Days 10–15: isolated judge, durable jobs and evaluation
-- [ ] Days 16–18: coding workspace and submission history
-- [ ] Days 19–22: contests and rankings
-- [ ] Days 23–25: analytics and administration
-- [ ] Days 26–30: tests, security, documentation and release
-
-Unchecked milestones indicate outstanding implementation work.
+- [x] Repository structure, branding and frontend routes.
+- [x] Spring Boot controllers, services, JDBC repositories and typed contracts.
+- [x] PostgreSQL schema migrations and practice library.
+- [x] Authentication, profile management and administrator authorization.
+- [x] Persistent submission queue, contest registration and ranking queries.
+- [x] Frontend API client and account, administration and submission integration.
+- [x] Integration test source and CI configuration.
+- [ ] Confirm frontend and backend CI results.
+- [ ] Implement isolated judge worker, leases, execution limits and verified verdict persistence.
+- [ ] Complete end-to-end evaluation tests and security review.
+- [ ] Deploy backend, database and hardened worker; verify public application.

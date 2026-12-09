@@ -1,19 +1,37 @@
-# Local development only. The judge is intentionally not enabled.
 services:
   frontend:
     build: ./frontend
     ports:
       - "127.0.0.1:5173:5173"
+    depends_on:
+      - backend
   backend:
     build: ./backend
     ports:
       - "127.0.0.1:8080:8080"
+    environment:
+      DATABASE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-roadtocode}
+      DATABASE_USER: ${POSTGRES_USER:-roadtocode}
+      DATABASE_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:5173}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
   postgres:
     image: postgres:17
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-roadtocode}
       POSTGRES_USER: ${POSTGRES_USER:-roadtocode}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     volumes:
       - postgres-data:/var/lib/postgresql/data
 volumes:

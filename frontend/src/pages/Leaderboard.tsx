@@ -1,3 +1,4 @@
 import { Trophy } from 'lucide-react';
-import { PageHeader, Empty } from '../components/UI';
-export default function Leaderboard(){return <><PageHeader eyebrow="RANKINGS" title="Leaderboard" description="Compare coding performance and contest results."/><section className="panel section"><Trophy size={38} className="purple"/><h2>Global rankings</h2><Empty>Rankings will appear when evaluated submissions are available.</Empty></section></>;}
+import { useApp } from '../context/AppContext';
+import { PageHeader,Empty } from '../components/UI';
+export default function Leaderboard(){const {rankings,loadPublic}=useApp();return <><PageHeader eyebrow="RANKINGS" title="Leaderboard" description="Verified coding performance and rankings." action={<button className="button secondary" onClick={()=>void loadPublic()}>Refresh</button>}/><section className="panel section"><Trophy size={32} className="purple"/><h2>Global rankings</h2>{rankings.length?<div className="table-wrap"><table><thead><tr><th>Rank</th><th>Developer</th><th>Solved</th><th>Points</th></tr></thead><tbody>{rankings.map((r,i)=><tr key={r.name}><td>{i+1}</td><td>{r.name}</td><td>{r.solved}</td><td>{r.score}</td></tr>)}</tbody></table></div>:<Empty>Rankings will appear when evaluated submissions are available.</Empty>}</section></>;}

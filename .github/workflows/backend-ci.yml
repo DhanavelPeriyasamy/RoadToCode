@@ -1,11 +1,33 @@
 name: Backend CI
-# Manual until service tests are configured.
-on: workflow_dispatch
+on:
+  push:
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+  pull_request:
+    paths: ['backend/**', '.github/workflows/backend-ci.yml']
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
-  build:
+  verify:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: roadtocode
+          POSTGRES_USER: roadtocode
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U roadtocode -d roadtocode"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: jdbc:postgresql://localhost:5432/roadtocode
+      DATABASE_USER: roadtocode
+      DATABASE_PASSWORD: ci-only-postgres-password
+      JWT_SECRET: ci-only-jwt-signing-key-32-bytes-minimum-not-production
     defaults:
       run:
         working-directory: backend
@@ -15,4 +37,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          cache: maven
+          cache-dependency-path: backend/pom.xml
       - run: mvn -B verify

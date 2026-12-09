@@ -1,6 +1,36 @@
 spring:
   application:
     name: roadtocode-backend
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/roadtocode}
+    username: ${DATABASE_USER:roadtocode}
+    password: ${DATABASE_PASSWORD}
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 5000
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
 server:
-  port: 8080
-# TODO: Add PostgreSQL, JPA, Flyway and authentication during implementation.
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+  tomcat:
+    max-http-form-post-size: 256KB
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+  endpoint:
+    health:
+      show-details: never
+roadtocode:
+  jwt-secret: ${JWT_SECRET}
+  cors-origins: ${CORS_ORIGINS:http://localhost:5173}
+  admin-email: ${ADMIN_EMAIL:}
+  admin-username: ${ADMIN_USERNAME:}
+  admin-password: ${ADMIN_PASSWORD:}

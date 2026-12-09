@@ -1,31 +1,9 @@
 # RoadToCode frontend
 
-The RoadToCode web application is built with React, TypeScript and Vite. It includes responsive dark and light themes, a custom road-and-code logo, a Monaco coding workspace, searchable practice library, bookmarks, submission history, timed practice contests, rankings, analytics, profiles, discussions, settings and problem management.
+React, TypeScript, Vite, Monaco Editor and the RoadToCode design system.
 
-## Local development
+Install dependencies with npm install and start development with npm run dev. The Vite server forwards /api to localhost:8080. Run npm test and npm run build to validate the application.
 
-Node.js 22 recommended.
+The application uses Spring Boot APIs for accounts, bookmarks, submissions, contests, rankings, analytics, discussions and administration. Code drafts and theme preferences remain on the device. The public practice library remains readable when the service is unavailable. Submitted programs enter the persistent evaluation queue; actual verdicts require the independent judge worker.
 
-```bash
-npm install
-npm run dev
-```
-
-Open http://localhost:5173. Run `npm test` for utility tests and `npm run build` for the production bundle.
-
-## Design system
-
-Background #0B1120, surface #111827, indigo #6366F1, green #22C55E and rose #F43F5E. Inter and JetBrains Mono use system fallbacks.
-
-## Service integration
-
-User activity and practice registrations are stored on the device. Account authentication, protected administrator access, evaluation and server-backed rankings require backend integration. Submissions saved locally remain unevaluated, and rankings are empty until verified data is available. Do not enter credentials or sensitive information.
-
-## Docker
-
-```bash
-docker build -t roadtocode-ui .
-docker run --rm -p 5173:5173 roadtocode-ui
-```
-
-Nginx serves the compiled application and supports React Router history navigation.
+For separately hosted frontend deployments, set VITE_API_URL to the backend HTTPS origin. Do not put secrets in VITE variables. Use the root Docker Compose stack for local full-stack development.

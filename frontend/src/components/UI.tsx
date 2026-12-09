@@ -4,4 +4,4 @@ export function DifficultyBadge({value}:{value:Difficulty}){return <span classNa
 export function PageHeader({eyebrow,title,description,action}:{eyebrow?:string;title:string;description?:string;action?:ReactNode}){return <header className="page-header"><div>{eyebrow&&<div className="eyebrow">{eyebrow}</div>}<h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</header>;}
 export function Stat({label,value,detail,icon}:{label:string;value:ReactNode;detail?:string;icon?:ReactNode}){return <article className="panel stat"><div className="stat-top"><span>{label}</span>{icon}</div><strong>{value}</strong>{detail&&<small>{detail}</small>}</article>;}
 export function Empty({children}:{children:ReactNode}){return <div className="empty">{children}</div>;}
-export function ServiceNotice(){return <div className="notice" role="note"><strong>Service status:</strong> Changes are stored on this device. Account, evaluation and ranking services are not connected.</div>;}
+export function ServiceNotice(){return null;}
