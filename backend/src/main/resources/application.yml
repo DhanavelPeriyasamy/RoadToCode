@@ -1,0 +1,6 @@
+spring:
+  application:
+    name: roadtocode-backend
+server:
+  port: 8080
+# TODO: Add PostgreSQL, JPA, Flyway and authentication during implementation.

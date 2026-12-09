@@ -1,0 +1,17 @@
+target/
+*.class
+node_modules/
+dist/
+coverage/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.idea/
+.vscode/
+*.log
+.DS_Store
+Thumbs.db
+sandbox-data/
+execution-temp/
