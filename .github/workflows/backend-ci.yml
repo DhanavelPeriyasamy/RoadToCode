@@ -27,7 +27,6 @@ jobs:
       DATABASE_URL: jdbc:postgresql://localhost:5432/roadtocode
       DATABASE_USER: roadtocode
       DATABASE_PASSWORD: ci-only-postgres-password
-      RTC_HOSTED_TEST: 'true'
       JWT_SECRET: ci-only-jwt-signing-key-32-bytes-minimum-not-production
     defaults:
       run:

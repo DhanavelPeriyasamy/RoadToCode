@@ -10,8 +10,9 @@
 </div>
 
 ![Frontend CI](https://github.com/DhanavelPeriyasamy/road_to_code/actions/workflows/frontend-ci.yml/badge.svg?branch=main)
-![Backend CI](https://github.com/DhanavelPeriyasamy/RoadToCode/actions/workflows/backend-ci.yml/badge.svg?branch=main)
-![Judge CI](https://github.com/DhanavelPeriyasamy/RoadToCode/actions/workflows/judge-ci.yml/badge.svg?branch=main)
+![Backend CI](https://github.com/DhanavelPeriyasamy/road_to_code/actions/workflows/backend-ci.yml/badge.svg?branch=main)
+![Judge CI](https://github.com/DhanavelPeriyasamy/road_to_code/actions/workflows/judge-ci.yml/badge.svg?branch=main)
+![Browser execution CI](https://github.com/DhanavelPeriyasamy/road_to_code/actions/workflows/browser-ci.yml/badge.svg?branch=main)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk)
 ![React](https://img.shields.io/badge/React-TypeScript-3178C6?logo=react)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Neon-4169E1?logo=postgresql)
@@ -33,7 +34,7 @@ Writing a program is only part of solving a problem. Developers also need to rea
 | --- | --- |
 | Accounts | Dedicated registration and login pages, authenticated sessions, profile editing, password hashing and refresh-token rotation |
 | Problem library | Search, topic and difficulty filters, bookmarks, numbered challenges, problem statements, constraints and public examples |
-| Coding workspace | Monaco editor, Java/Python/C++/JavaScript starter files, local draft persistence, custom input, run and submit actions |
+| Coding workspace | Monaco editor, Java/Python/C++/JavaScript starter files, local draft persistence, custom input, free browser runs and optional verified submissions |
 | Evaluation | Independent compiler/executor, JSON-aware answer comparison, private tests, bounded execution and durable verdicts |
 | Dashboard | Account-specific submission and solved-problem counts, saved challenges and contest registrations |
 | Submissions | Owner-scoped history, source code, verdict, passed-case count and observed execution time |
@@ -49,6 +50,8 @@ The account pages are publicly accessible. Administrative operations require the
 ```mermaid
 flowchart LR
     U[Developer browser] --> F[React on Vercel]
+    F --> B[Browser runtimes: Runno / CheerpJ]
+    B --> F
     F --> A[Spring Boot REST API on Render]
     A --> S[Spring Security]
     A --> P[(Neon PostgreSQL)]
@@ -63,9 +66,9 @@ flowchart LR
     A --> F
 ```
 
-RoadToCode uses a modular, service-oriented architecture. The web application is responsible for presentation; the REST API owns authentication, validation and business rules; PostgreSQL owns persistent state; and a dedicated worker handles untrusted source code. The web/API hosts never execute submitted programs locally. Hosted Judge0 mode sends individual execution requests to the external provider; the independent gVisor worker remains an alternative.
+RoadToCode uses a modular, service-oriented architecture. The web application is responsible for presentation; the REST API owns authentication, validation and business rules; PostgreSQL owns persistent state; and a dedicated worker handles untrusted source code. Practice execution runs on the user's device. Verified submissions use the independent gVisor worker when connected. The web/API hosts never execute submitted programs locally.
 
-### How a submission is evaluated
+### How a verified submission is evaluated
 
 1. The browser sends the selected problem, language and source code to the authenticated API.
 2. The API checks input size, ownership, problem availability, contest eligibility and queue capacity, then inserts the submission and its job in one database transaction.
@@ -92,7 +95,7 @@ Infrastructure errors are retried up to three attempts. Job leases recover inter
 | INTERNAL_ERROR | Evaluation infrastructure failure after retry exhaustion |
 | COMPLETED | Custom input run finished successfully |
 
-Execution time is observed wall-clock time, including container startup. The independent worker reports wall time and no peak memory measurement; hosted Judge0 returns provider-reported execution time and memory when available.
+The independent worker reports observed wall-clock time, including container startup, and does not measure peak memory. Browser practice reports elapsed time including runtime startup, not official benchmark measurements.
 
 ## Technology stack — and why each technology is used
 
@@ -107,6 +110,9 @@ Execution time is observed wall-clock time, including container startup. The ind
 | Monaco Editor | Language-aware source editing, syntax highlighting and editor capabilities familiar to developers using VS Code. |
 | CSS / CSS variables | Responsive layouts and consistent dark/light appearance without a large component-framework dependency. |
 | Lucide React | Consistent, lightweight interface icons. |
+| Runno / WebAssembly / WASI | Runs Python, C++ and QuickJS on the device without a paid compilation API. |
+| CheerpJ / OpenJDK | Provides a browser Java environment for eligible personal projects with attribution. |
+| Playwright | Exercises runtime loading, stdin, stdout and cancellation in Chromium. |
 | Vitest | Automated TypeScript unit checks for shared filtering, formatting and contest-time logic. |
 
 ### Backend and authentication
@@ -162,7 +168,7 @@ Execution time is observed wall-clock time, including container startup. The ind
 | Identity | users, refresh_tokens |
 | Practice | problems, test_cases, bookmarks |
 | Competitions | contests, contest_problems, contest_participants |
-| Evaluation | submissions, judge_jobs, submission_results, queue_control, judge_heartbeat, hosted_judge_usage |
+| Evaluation | submissions, judge_jobs, submission_results, queue_control, judge_heartbeat |
 | Community | discussions |
 
 User accounts own submissions and bookmarks. Problems own public and private cases. Contests associate problems with point values and registered participants. Every submission has a durable judge job; individual evaluated cases reference the original case IDs. The heartbeat table records the latest worker contact. Foreign keys preserve historical submissions when a problem is archived.
@@ -231,8 +237,8 @@ RoadToCode/
 Requirements: Git, Docker Engine/Desktop and Docker Compose. For module development, Java 21, Maven and Node.js 22 are also required.
 
 ```bash
-git clone https://github.com/DhanavelPeriyasamy/RoadToCode.git
-cd RoadToCode
+git clone https://github.com/DhanavelPeriyasamy/road_to_code.git
+cd road_to_code
 cp .env.example .env
 ```
 
@@ -266,10 +272,6 @@ Database and execution integration tests require their documented environment fl
 
 Run code executes on the user's device with Runno WebAssembly/WASI (Python, C++, QuickJS JavaScript) and CheerpJ OpenJDK (Java). Java uses a fixed compiler bridge served by Render on a separate origin. No per-execution API key is required for browser practice. Private cases and official rankings remain server-side. Browser runs are not accepted submissions. See [browser execution](docs/BROWSER_EXECUTION.md) for runtime versions, input compatibility, attribution, isolation requirements and verification.
 
-## Hosted code execution with Judge0
-
-The Spring Boot backend includes an opt-in Judge0 CE adapter with bounded asynchronous polling, a durable daily case reservation limit, fenced queue leases and local expected-output comparison. It sends source code and execution inputs to the provider, never expected answers. Compiler versions, pricing and execution isolation depend on the provider. Set JUDGE0_ENABLED, JUDGE0_API_KEY and JUDGE0_DAILY_CASE_LIMIT on Render after reviewing provider terms and costs. See [hosted execution setup](docs/JUDGE0.md).
-
 ## Deployment topology
 
 | Service | Endpoint or host |
@@ -277,11 +279,11 @@ The Spring Boot backend includes an opt-in Judge0 CE adapter with bounded asynch
 | Frontend | [RoadToCode on Vercel](https://roadtocodebyds.vercel.app) |
 | API | [Spring Boot health](https://roadtocode-um21.onrender.com/actuator/health) |
 | Database | Neon PostgreSQL production branch |
-| Judge | Separate hardened Linux host with Docker and registered gVisor runsc |
+| Optional verified judge | Separate hardened Linux host with Docker and registered gVisor runsc |
 
 Vercel uses VITE_API_URL or the configured same-origin API rewrite. Render uses DATABASE_URL, DATABASE_USER, DATABASE_PASSWORD, JWT_SECRET and CORS_ORIGINS. Only the trusted judge receives its own JUDGE_DATABASE_URL, JUDGE_DATABASE_USER and JUDGE_DATABASE_PASSWORD. No database credentials or signing keys belong in frontend environment variables.
 
-The repository contains the application and worker implementation, deployment configuration and automated verification. Choose either the hosted Judge0 adapter in Render (requires an API subscription/key and explicit activation) or the independent gVisor runner. Until a worker is connected, the API persists queued submissions. CI badges describe automated build/test results, not the availability of external hosting. See [deployment instructions](docs/DEPLOYMENT.md) for TLS configuration, role provisioning, runtime setup, cleanup and staging verification.
+The repository contains the application and worker implementation, deployment configuration and automated verification. Browser practice requires no execution server or per-execution credentials. The independent gVisor worker is optional and required only for verified submissions. When it is disconnected, the interface disables verified submission and preserves existing queued records. CI badges describe automated build/test results, not the availability of external hosting. See [deployment instructions](docs/DEPLOYMENT.md) for TLS configuration, role provisioning, runtime setup, cleanup and staging verification.
 
 ## API overview
 
@@ -303,12 +305,13 @@ See [full REST API reference](docs/API.md).
 
 ## Verification and operations
 
-The three GitHub Actions workflows are the release verification entry points. Frontend tests and production compilation validate client-side contracts; backend tests cover identity, ownership, protected operations and transactional persistence; judge tests cover numeric precision, isolation fixtures, worker fencing and retries, and API-to-worker evaluation on disposable PostgreSQL. CI executes trusted fixture programs under ordinary Docker on ephemeral runners; this is not a substitute for gVisor verification on the production runner.
+The four GitHub Actions workflows are the release verification entry points. Frontend tests and production compilation validate client-side contracts; backend tests cover identity, ownership, protected operations and transactional persistence; judge tests cover numeric precision, isolation fixtures, worker fencing and retries, and API-to-worker evaluation on disposable PostgreSQL. CI executes trusted fixture programs under ordinary Docker on ephemeral runners; this is not a substitute for gVisor verification on the production runner.
 
 Optional local monitoring can be enabled with `docker compose --profile gateway --profile monitoring up -d --build`. The worker host has a cleanup timer and queue status SQL for operational inspection. Alert notifications require a separately configured notification integration.
 
 ## Documentation
 
+- [Free browser execution](docs/BROWSER_EXECUTION.md)
 - [System architecture](docs/ARCHITECTURE.md)
 - [Database design](docs/DATABASE.md)
 - [REST API](docs/API.md)

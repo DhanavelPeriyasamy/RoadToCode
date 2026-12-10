@@ -10,6 +10,6 @@ Residual risks: isolation failures, resource-exhaustion attacks, compromised com
 
 References: https://gvisor.dev/docs/user_guide/quick_start/docker/ and https://docs.docker.com/engine/containers/run/.
 
-## Hosted Judge0 mode
+## Browser practice boundary
 
-The hosted adapter delegates compilation and isolation to Judge0. It requests fixed resource limits and disabled network, never sends expected answers or platform credentials, and hides full submission output. Source and execution inputs are disclosed to the provider; verify retention, terms and actual isolation before public use. The API key stays on Render, and a conservative database-backed daily case reservation limit reduces spending exposure. The provider can still charge for requests, overages and polling under its terms. Do not use real credentials or private test data in CI.
+Browser execution accepts only public or custom inputs, produces unverified local output and never updates official rankings. Runtime assets are downloaded from external runtime distributors. See [browser execution](BROWSER_EXECUTION.md) for isolation requirements and limitations. Do not execute untrusted source on a personal device.

@@ -24,6 +24,6 @@ Local Compose includes optional gateway and HTTP availability monitoring. Produc
 
 The heartbeat API exposes only aggregate queue counts and recent worker contact. Problem library listing uses two bounded database queries rather than one query per problem. Administration enforces a maximum of 100 cases under row-level locking.
 
-## Hosted execution alternative
+## Browser practice
 
-The optional scheduled Spring Boot worker claims the same queue with fenced leases and reserves a daily case budget in PostgreSQL. It submits source and stdin to Judge0 CE over HTTPS and polls for a result token. Local JSON comparison uses private expected outputs. The external provider receives hidden inputs, not expected answers. See JUDGE0.md for limits and the privacy boundary.
+The Run code action executes on the user's device through browser runtimes, without creating a database job. Only public examples or custom inputs enter this path. The independent worker alone produces verified server verdicts. See [browser execution](BROWSER_EXECUTION.md).

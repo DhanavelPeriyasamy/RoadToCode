@@ -77,6 +77,6 @@ Stop the dedicated worker with docker compose --env-file .env.judge -f docker-co
 
 After deploying the updated backend, confirm Flyway V4 has created judge_heartbeat before applying the judge grants. The public /api/judge/status endpoint reports recent worker contact and queue counts. A false workerRecentlySeen is expected until the dedicated worker connects. The API continues to store queued submissions. The judge CI runs cross-service tests only on disposable PostgreSQL; verify the actual gVisor runtime separately.
 
-## Hosted Judge0 alternative
+## Free browser practice
 
-If you do not operate a dedicated execution VM, enable the optional hosted Judge0 adapter on the existing Render backend. Follow [Judge0 setup](JUDGE0.md) for credentials, limits, data handling and verification. This mode is opt-in and may incur provider charges. Do not run both execution modes by default.
+Deploy the latest backend and frontend to distribute the browser runtime assets and isolation headers. No execution API credentials are necessary. See [browser execution](BROWSER_EXECUTION.md). The independent judge host is optional for practice but necessary for verified submissions.

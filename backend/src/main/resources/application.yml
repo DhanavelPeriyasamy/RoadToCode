@@ -34,11 +34,3 @@ roadtocode:
   admin-email: ${ADMIN_EMAIL:}
   admin-username: ${ADMIN_USERNAME:}
   admin-password: ${ADMIN_PASSWORD:}
-  judge0:
-    enabled: ${JUDGE0_ENABLED:false}
-    api-key: ${JUDGE0_API_KEY:}
-    daily-case-limit: ${JUDGE0_DAILY_CASE_LIMIT:250}
-    java-id: ${JUDGE0_JAVA_ID:62}
-    python-id: ${JUDGE0_PYTHON_ID:71}
-    cpp-id: ${JUDGE0_CPP_ID:54}
-    javascript-id: ${JUDGE0_JAVASCRIPT_ID:63}
