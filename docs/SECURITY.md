@@ -9,3 +9,7 @@ Only the trusted worker receives the judge database role. Use TLS hostname verif
 Residual risks: isolation failures, resource-exhaustion attacks, compromised compiler/runtime images, database role compromise and malicious browser-rendered content require ongoing review. CI exercises functional execution under runc with trusted fixtures; this does not establish the security of a real gVisor host. Run the fixture suite under runsc on the dedicated staging host, audit resource limits and cleanup, and obtain an independent security assessment before opening submissions to the public. Do not disable sandboxing to make deployment work.
 
 References: https://gvisor.dev/docs/user_guide/quick_start/docker/ and https://docs.docker.com/engine/containers/run/.
+
+## Hosted Judge0 mode
+
+The hosted adapter delegates compilation and isolation to Judge0. It requests fixed resource limits and disabled network, never sends expected answers or platform credentials, and hides full submission output. Source and execution inputs are disclosed to the provider; verify retention, terms and actual isolation before public use. The API key stays on Render, and a conservative database-backed daily case reservation limit reduces spending exposure. The provider can still charge for requests, overages and polling under its terms. Do not use real credentials or private test data in CI.

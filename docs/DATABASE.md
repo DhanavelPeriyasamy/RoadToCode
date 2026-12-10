@@ -15,3 +15,5 @@ Global rankings aggregate distinct accepted problems; contest rankings aggregate
 Create a non-owner LOGIN role for the worker and apply infrastructure/scripts/prepare-judge-role.sql. This grants only queue and verdict access; the worker cannot modify accounts, problems or case contents. Do not run CI tests on production.
 
 V4 creates a singleton judge heartbeat row. A worker updates its timestamp every 20 seconds during idle polling or active leases; /api/judge/status reports whether contact occurred within 90 seconds. Reapply the restricted-role grants after this migration before starting the updated judge.
+
+V5 adds hosted_judge_usage, a UTC-day aggregate of reserved hosted execution cases. Reservations are atomic and conservatively non-refundable. They limit hosted submission creation, not actual provider invoices. This migration does not modify the problem bank or previous submissions.

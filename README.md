@@ -9,7 +9,7 @@
   <a href="docs/DEPLOYMENT.md">Deployment</a>
 </div>
 
-![Frontend CI](https://github.com/DhanavelPeriyasamy/RoadToCode/actions/workflows/frontend-ci.yml/badge.svg?branch=main)
+![Frontend CI](https://github.com/DhanavelPeriyasamy/road_to_code/actions/workflows/frontend-ci.yml/badge.svg?branch=main)
 ![Backend CI](https://github.com/DhanavelPeriyasamy/RoadToCode/actions/workflows/backend-ci.yml/badge.svg?branch=main)
 ![Judge CI](https://github.com/DhanavelPeriyasamy/RoadToCode/actions/workflows/judge-ci.yml/badge.svg?branch=main)
 ![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk)
@@ -63,7 +63,7 @@ flowchart LR
     A --> F
 ```
 
-RoadToCode uses a modular, service-oriented architecture. The web application is responsible for presentation; the REST API owns authentication, validation and business rules; PostgreSQL owns persistent state; and a dedicated worker handles untrusted source code. The web/API hosts never invoke a compiler or execute submitted programs.
+RoadToCode uses a modular, service-oriented architecture. The web application is responsible for presentation; the REST API owns authentication, validation and business rules; PostgreSQL owns persistent state; and a dedicated worker handles untrusted source code. The web/API hosts never execute submitted programs locally. Hosted Judge0 mode sends individual execution requests to the external provider; the independent gVisor worker remains an alternative.
 
 ### How a submission is evaluated
 
@@ -92,7 +92,7 @@ Infrastructure errors are retried up to three attempts. Job leases recover inter
 | INTERNAL_ERROR | Evaluation infrastructure failure after retry exhaustion |
 | COMPLETED | Custom input run finished successfully |
 
-Execution time is observed wall-clock time, including container startup. Peak memory is not measured; the API returns null rather than inventing a value.
+Execution time is observed wall-clock time, including container startup. The independent worker reports wall time and no peak memory measurement; hosted Judge0 returns provider-reported execution time and memory when available.
 
 ## Technology stack — and why each technology is used
 
@@ -162,7 +162,7 @@ Execution time is observed wall-clock time, including container startup. Peak me
 | Identity | users, refresh_tokens |
 | Practice | problems, test_cases, bookmarks |
 | Competitions | contests, contest_problems, contest_participants |
-| Evaluation | submissions, judge_jobs, submission_results, queue_control, judge_heartbeat |
+| Evaluation | submissions, judge_jobs, submission_results, queue_control, judge_heartbeat, hosted_judge_usage |
 | Community | discussions |
 
 User accounts own submissions and bookmarks. Problems own public and private cases. Contests associate problems with point values and registered participants. Every submission has a durable judge job; individual evaluated cases reference the original case IDs. The heartbeat table records the latest worker contact. Foreign keys preserve historical submissions when a problem is archived.
@@ -262,6 +262,10 @@ mvn -B -f judge-service/pom.xml verify
 
 Database and execution integration tests require their documented environment flags and disposable infrastructure. Ordinary Maven runs may skip those tests when prerequisites are absent. Never use production Neon for integration tests. GitHub Actions supplies the disposable database, real API and trusted fixture execution environment.
 
+## Hosted code execution with Judge0
+
+The Spring Boot backend includes an opt-in Judge0 CE adapter with bounded asynchronous polling, a durable daily case reservation limit, fenced queue leases and local expected-output comparison. It sends source code and execution inputs to the provider, never expected answers. Compiler versions, pricing and execution isolation depend on the provider. Set JUDGE0_ENABLED, JUDGE0_API_KEY and JUDGE0_DAILY_CASE_LIMIT on Render after reviewing provider terms and costs. See [hosted execution setup](docs/JUDGE0.md).
+
 ## Deployment topology
 
 | Service | Endpoint or host |
@@ -273,7 +277,7 @@ Database and execution integration tests require their documented environment fl
 
 Vercel uses VITE_API_URL or the configured same-origin API rewrite. Render uses DATABASE_URL, DATABASE_USER, DATABASE_PASSWORD, JWT_SECRET and CORS_ORIGINS. Only the trusted judge receives its own JUDGE_DATABASE_URL, JUDGE_DATABASE_USER and JUDGE_DATABASE_PASSWORD. No database credentials or signing keys belong in frontend environment variables.
 
-The repository contains the application and worker implementation, deployment configuration and automated verification. The hosted worker must be provisioned and connected independently; until then the API persists queued submissions. CI badges describe automated build/test results, not the availability of external hosting. See [deployment instructions](docs/DEPLOYMENT.md) for TLS configuration, role provisioning, runtime setup, cleanup and staging verification.
+The repository contains the application and worker implementation, deployment configuration and automated verification. Choose either the hosted Judge0 adapter in Render (requires an API subscription/key and explicit activation) or the independent gVisor runner. Until a worker is connected, the API persists queued submissions. CI badges describe automated build/test results, not the availability of external hosting. See [deployment instructions](docs/DEPLOYMENT.md) for TLS configuration, role provisioning, runtime setup, cleanup and staging verification.
 
 ## API overview
 

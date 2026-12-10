@@ -23,3 +23,7 @@ Limits: 64 KiB source, 64 KiB output (stdout and stderr each), 30-second compile
 Local Compose includes optional gateway and HTTP availability monitoring. Production frontend, API and database remain separate from the dedicated execution host. See [deployment](DEPLOYMENT.md) and [security](SECURITY.md).
 
 The heartbeat API exposes only aggregate queue counts and recent worker contact. Problem library listing uses two bounded database queries rather than one query per problem. Administration enforces a maximum of 100 cases under row-level locking.
+
+## Hosted execution alternative
+
+The optional scheduled Spring Boot worker claims the same queue with fenced leases and reserves a daily case budget in PostgreSQL. It submits source and stdin to Judge0 CE over HTTPS and polls for a result token. Local JSON comparison uses private expected outputs. The external provider receives hidden inputs, not expected answers. See JUDGE0.md for limits and the privacy boundary.
