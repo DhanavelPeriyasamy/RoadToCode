@@ -57,6 +57,20 @@ class ApiEvaluationIntegrationTest {
   var completed=request("/submissions/"+run.get("id").asText(),"GET",user,null,200);assertEquals("COMPLETED",completed.get("status").asText());assertEquals("10",completed.get("output").asText().strip());
   var status=request("/judge/status","GET",null,null,200);assertTrue(status.get("workerRecentlySeen").asBoolean());assertEquals(0,status.get("queued").asInt());
   assertEquals(1,request("/analytics/me","GET",user,null,200).get("solved").asInt());
+  String typedSlug="typed-parity-"+UUID.randomUUID().toString().substring(0,8);
+  var typed=request("/admin/problems","POST",admin,Map.of("slug",typedSlug,"title","Sum parity","description","Input: [a,b].\nOutput: String.\nRead one JSON value from standard input. Print one compact JSON value to standard output (no prompts or extra text).","difficulty","Easy","tags",List.of("Math"),"constraints",List.of("Two integers"),"examples",List.of(Map.of("input","[2,3]","output","\"odd\"","hidden",false),Map.of("input","[7,5]","output","\"even\"","hidden",true))),201);
+  long typedId=typed.get("id").asLong();
+  assertEquals(1,typed.get("examples").size());assertEquals("2\n3\n",typed.get("examples").get(0).get("practiceInput").asText());assertEquals("odd",typed.get("examples").get(0).get("practiceOutput").asText());
+  assertFalse(request("/problems/"+typedSlug,"GET",null,null,200).toString().contains("[7,5]"));
+  var partial=request("/submissions","POST",user,Map.of("problemId",typedId,"language","javascript","inputFormat","TYPED","sourceCode","console.log('odd')"),202);
+  assertTrue(worker.once());
+  var failed=request("/submissions/"+partial.get("id").asText(),"GET",user,null,200);
+  assertEquals("WRONG_ANSWER",failed.get("status").asText());assertEquals(1,failed.get("passedCount").asInt());assertFalse(request("/solved","GET",user,null,200).toString().contains(typedSlug));
+  var typedSubmission=request("/submissions","POST",user,Map.of("problemId",typedId,"language","javascript","inputFormat","TYPED","sourceCode","const a=BigInt(readline());const b=BigInt(readline());console.log((a+b)%2n===0n?'even':'odd');"),202);
+  assertTrue(worker.once());var typedResult=request("/submissions/"+typedSubmission.get("id").asText(),"GET",user,null,200);
+  assertEquals("ACCEPTED",typedResult.get("status").asText());assertEquals(2,typedResult.get("passedCount").asInt());
+  assertTrue(request("/solved","GET",user,null,200).toString().contains(typedSlug));
+  assertEquals(2,request("/analytics/me","GET",user,null,200).get("solved").asInt());
   try(Connection c=DriverManager.getConnection(url,judge,judgePassword);Statement stmt=c.createStatement()){
    assertThrows(SQLException.class,()->stmt.executeQuery("SELECT password_hash FROM users"));
    assertThrows(SQLException.class,()->stmt.executeUpdate("UPDATE test_cases SET expected_output='0' WHERE problem_id="+problemId));

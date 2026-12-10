@@ -33,12 +33,15 @@ public class SecurityConfig {
   var source=new UrlBasedCorsConfigurationSource();source.registerCorsConfiguration("/**",c);return source;
  }
  @Bean @org.springframework.core.annotation.Order(1)
- SecurityFilterChain browserJava(HttpSecurity http)throws Exception{
+ SecurityFilterChain browserJava(HttpSecurity http,@Value("${roadtocode.cors-origins}") String configuredOrigins)throws Exception{
+  var ancestors=new java.util.LinkedHashSet<String>(java.util.List.of("https://roadtocodebyds.vercel.app","http://localhost:5173","http://127.0.0.1:5173"));
+  for(String candidate:configuredOrigins.split(",")){String value=candidate.trim();try{var uri=java.net.URI.create(value);if(("https".equals(uri.getScheme())||"http".equals(uri.getScheme()))&&uri.getHost()!=null&&uri.getUserInfo()==null&&uri.getQuery()==null&&uri.getFragment()==null&&(uri.getPath()==null||uri.getPath().isEmpty())&&value.matches("https?://[A-Za-z0-9.-]+(?::[0-9]+)?"))ancestors.add(value);}catch(IllegalArgumentException ignored){}}
+  String frameAncestors=String.join(" ",ancestors);
   return http.securityMatcher("/browser-java/**").csrf(c->c.disable())
    .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
    .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.GET,"/browser-java/**").permitAll().anyRequest().denyAll())
    .headers(h->h.frameOptions(f->f.disable())
-    .contentSecurityPolicy(c->c.policyDirectives("default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' https://cjrtnc.leaningtech.com; connect-src 'self' https://cjrtnc.leaningtech.com; worker-src 'self' blob: https://cjrtnc.leaningtech.com; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-ancestors https://roadtocodebyds.vercel.app http://localhost:5173 http://127.0.0.1:5173; base-uri 'self'; form-action 'none'"))
+    .contentSecurityPolicy(c->c.policyDirectives("default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' https://cjrtnc.leaningtech.com; connect-src 'self' https://cjrtnc.leaningtech.com; worker-src 'self' blob: https://cjrtnc.leaningtech.com; style-src 'self' 'unsafe-inline' https://cjrtnc.leaningtech.com; img-src data: blob: https://cjrtnc.leaningtech.com; font-src data: https://cjrtnc.leaningtech.com; frame-src https://cjrtnc.leaningtech.com; frame-ancestors "+frameAncestors+"; base-uri 'self'; form-action 'none'"))
     .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter("Cross-Origin-Resource-Policy","cross-origin"))
     .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter("Cross-Origin-Embedder-Policy","credentialless")))
    .build();

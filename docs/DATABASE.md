@@ -17,3 +17,5 @@ Create a non-owner LOGIN role for the worker and apply infrastructure/scripts/pr
 V4 creates a singleton judge heartbeat row. A worker updates its timestamp every 20 seconds during idle polling or active leases; /api/judge/status reports whether contact occurred within 90 seconds. Reapply the restricted-role grants after this migration before starting the updated judge.
 
 V5 is retained unchanged for Flyway migration compatibility. Its historical accounting table is unused by the current application. Browser practice does not write submission or evaluation records; verified submissions use the independent worker queue.
+
+V6 records input_format per submission. JSON is the legacy storage/transport contract; TYPED_VALUE and TYPED_TUPLE encode native line-oriented input at execution time. The original test-case values are unchanged. Solved status derives from accepted submissions with complete case counts, never from browser results.

@@ -10,13 +10,13 @@ export async function runWasi(language:'python'|'javascript'|'cpp',source:string
  const kill=()=>{stopped=true;try{host?.kill();}catch{/* no active worker */}};
  const abort=()=>{status='STOPPED';kill();};
  signal.addEventListener('abort',abort,{once:true});
- if(signal.aborted)abort();
+ if(signal.aborted){signal.removeEventListener('abort',abort);return {status:'STOPPED',stdout:'',stderr:'',elapsedMs:0};}
  // Includes download and compilation; execution gets an independent shorter deadline.
  timer=window.setTimeout(()=>{status='TIMEOUT';kill();},180000);
  const stamp={access:new Date(),modification:new Date(),change:new Date()};
  if(language==='javascript'){
   // A small stdin compatibility layer for algorithm exercises, not the Node.js filesystem API.
-  source='const __rtcInput='+JSON.stringify(input)+';\nlet __rtcLines=__rtcInput.split(/\\r?\\n/);\nconst readline=()=>__rtcLines.shift()??null;\nconst prompt=readline;\nconst require=(name)=>{if(name!=="fs"&&name!=="node:fs")throw new Error("Only stdin fs.readFileSync is supported");return {readFileSync:(fd)=>{if(fd!==0&&fd!=="/dev/stdin")throw new Error("Only stdin is supported");return __rtcInput;}}};\n'+source;
+  source="(()=>{const input="+JSON.stringify(input)+";let lines=input===\"\"?[]:input.replace(/\\r\\n/g,\"\\n\").split(\"\\n\");if(input.endsWith(\"\\n\"))lines.pop();let index=0;globalThis.readline=()=>index<lines.length?lines[index++]:null;globalThis.prompt=globalThis.readline;globalThis.require=(name)=>{if(name!==\"fs\"&&name!==\"node:fs\")throw new Error(\"Only stdin fs.readFileSync is supported\");return {readFileSync:(fd)=>{if(fd!==0&&fd!==\"/dev/stdin\")throw new Error(\"Only stdin is supported\");return input;}}};})();\n"+source;
  }
  let fs:WASIFS={'/program':{path:'/program',content:source,mode:'string',timestamps:stamp}};
  const check=()=>{if(stopped)throw new Error('Execution stopped');};
@@ -45,12 +45,12 @@ export async function runWasi(language:'python'|'javascript'|'cpp',source:string
  try{
   if(language==='python'){
    fs={...fs,...await fetchWASIFS(assets+'python-3.11.3.tar.gz')};check();
-   if(await execute(assets+'python-3.11.3.wasm',['python','/program'],input,15000)!==0)status='RUNTIME_ERROR';
+   if(await execute(assets+'python-3.11.3.wasm',['python','/program'],input,30000)!==0)status='RUNTIME_ERROR';
   }else if(language==='javascript'){
    if(await execute(assets+'wasmedge_quickjs.wasm',['quickjs','/program'],'',15000)!==0)status='RUNTIME_ERROR';
   }else{
    fs={...fs,...await fetchWASIFS(assets+'clang-fs.tar.gz')};check();
-   const compile=['clang','-cc1','-Werror','-emit-obj','-disable-free','-isysroot','/sys','-internal-isystem','/sys/include/c++/v1','-internal-isystem','/sys/include','-internal-isystem','/sys/lib/clang/8.0.1/include','-ferror-limit','4','-O2','-o','/program.o','-x','c++','/program'];
+   const compile=['clang','-cc1','-emit-obj','-disable-free','-isysroot','/sys','-internal-isystem','/sys/include/c++/v1','-internal-isystem','/sys/include','-internal-isystem','/sys/lib/clang/8.0.1/include','-ferror-limit','4','-O2','-o','/program.o','-std=c++17','-x','c++','/program'];
    if(await execute(assets+'clang.wasm',compile,'',90000)!==0)status='COMPILATION_ERROR';
    else if(await execute(assets+'wasm-ld.wasm',['wasm-ld','--no-threads','--export-dynamic','-z','stack-size=1048576','-L/sys/lib/wasm32-wasi','/sys/lib/wasm32-wasi/crt1.o','/program.o','-lc','-lc++','-lc++abi','-o','/program.wasm'],'',60000)!==0)status='COMPILATION_ERROR';
    else{

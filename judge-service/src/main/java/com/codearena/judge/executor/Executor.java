@@ -6,6 +6,6 @@ public final class Executor {
  private final DockerSandbox sandbox;
  public Executor(DockerSandbox sandbox){this.sandbox=sandbox;}
  public Execution run(Language language,String artifact,String input)throws Exception{
-  return sandbox.execute(language,"run",(artifact+"\n"+input+"\n").getBytes(StandardCharsets.UTF_8),8,65536);
+  return sandbox.execute(language,"run",(artifact+"\n"+input+(input.endsWith("\n")?"":"\n")).getBytes(StandardCharsets.UTF_8),8,65536);
  }
 }

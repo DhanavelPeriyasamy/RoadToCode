@@ -8,4 +8,27 @@ Open the website directly in a current Chromium-based browser (Chrome/Edge). Cro
 
 Local results are not official verdicts, are not stored as accepted submissions, and do not modify rankings. Hidden cases and expected answers remain on Neon. Submit requires an authenticated account and a recently connected trusted worker; the independent gVisor judge is the only server-side evaluation engine. No third-party compilation API is configured. Existing queued records are preserved.
 
-Deploy the latest backend and frontend. Render must serve /browser-java/index.html and /browser-java/bridge.jar. Vercel must use the configured COOP and COEP headers and the correct VITE_API_URL. Browser CI runs actual programs in Chromium; unit tests on the server check only the fixed Java bridge with trusted fixtures. Check the workflow and actual hosted browser before claiming all four runtimes are operational.
+Deploy the latest backend and frontend. Render must serve /browser-java/index.html and /browser-java/bridge.jar. Vercel must use the configured COOP and COEP headers and the correct VITE_API_URL. Browser CI runs actual programs in Chromium; unit tests on the server check only the fixed Java bridge with trusted fixtures. Check the workflow results and test the deployed site after runtime changes.
+
+## Deploying this repository
+
+Deploy `road_to_code` on Vercel with root directory `frontend`, and deploy its backend on Render (root directory `backend`, Docker). Set VITE_API_URL to the actual backend HTTPS origin, and include the exact deployed Vercel origin in Render CORS_ORIGINS (comma-separated if retaining another frontend). The Java frame-ancestors policy accepts these configured origins; the Java iframe handshakes using its parent origin and a per-run nonce. The separate Java asset host can be configured with VITE_JAVA_RUNNER_URL when VITE_API_URL is not an absolute backend URL. The frame permits CheerpJ CDN styles and nested runtime frames; the main application does not loosen its framing policy. The C++ browser toolchain selects C++17. Local results are not trusted server verdicts.
+
+## Run and Submit
+
+Run evaluates every public example on the device and displays passed-case totals, actual output and expected output. Submit becomes available only after the same language and source pass every public case; editing the solution or changing languages invalidates that run. Signing in is required for persistent submissions. Submit sends the source to the authenticated API; the independent judge recompiles and evaluates the public and private cases. Only a verified ACCEPTED verdict records the problem as solved. The solved library status is loaded from all accepted server submissions, not only the recent submission history. If the independent judge is offline, Submit reports that the submission service is unavailable instead of producing a false verdict.
+
+## Native input and output
+
+The original imported case data stays unchanged in PostgreSQL. The public API exposes a practiceInput and practiceOutput representation alongside the original public values. New submissions explicitly request the TYPED input format. The API persists the chosen format, and the independent judge uses the same conversion rules before executing cases. Existing submissions and older API clients retain their original input contract.
+
+- Scalars: read an integer, decimal, boolean or text line directly. Strings do not have surrounding quotation marks. Empty strings occupy an empty line.
+- Fixed tuples: read each argument in the order described, with no tuple-length header.
+- Arrays: read the length first, then one scalar per line. Nested arrays each have their own length prefix. A missing tree node is written as null.
+- Output: print only the answer. String results can be printed directly. Booleans accept true/false or Python True/False. Numeric flat arrays can be printed as whitespace-separated values or bracketed lists. Nested lists use bracketed structured output. Numeric comparisons retain arbitrary precision. Legacy structured output remains accepted for typed cases.
+
+For example, the parity challenge can use Java Scanner.nextLong(), Python int(input()), C++ cin, or JavaScript Number(readline()). JavaScript readline() is provided in both the browser and the independent Node.js execution image. Source code does not need to parse JSON or read sys.stdin or filesystem handles. No new paid service is used.
+
+## Upgrade order
+
+Deploy the updated backend first (Flyway V6 adds a submission input-format column; existing rows retain the old format), then deploy the frontend. For verified submissions, rebuild all execution images, rerun infrastructure/scripts/prepare-judge-role.sql to grant the restricted judge role read access to the new column, and rebuild/restart the independent worker before accepting typed submissions. Do not use an older worker with new typed submissions. See the dedicated judge deployment procedure for the host and isolation requirements.

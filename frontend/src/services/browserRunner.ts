@@ -1,7 +1,7 @@
 import type { Language } from '../types';
 export type PracticeResult={status:'COMPLETED'|'COMPILATION_ERROR'|'RUNTIME_ERROR'|'TIMEOUT'|'STOPPED'|'UNAVAILABLE'|'OUTPUT_LIMIT',stdout:string,stderr:string,elapsedMs:number};
 const max=65536;
-const javaOrigin=(import.meta.env.VITE_API_URL||'https://roadtocode-um21.onrender.com').trim().replace(/\/$/,'');
+const javaOrigin=(import.meta.env.VITE_JAVA_RUNNER_URL||import.meta.env.VITE_API_URL||(import.meta.env.DEV?'http://localhost:8080':'https://roadtocode-um21.onrender.com')).trim().replace(/\/$/,'');
 function result(status:PracticeResult['status'],stdout='',stderr='',started=performance.now()):PracticeResult{return {status,stdout:stdout.slice(0,max),stderr:stderr.slice(0,max),elapsedMs:Math.round(performance.now()-started)};}
 export async function runBrowser(language:Language,source:string,input:string,signal:AbortSignal):Promise<PracticeResult>{
  const started=performance.now();
@@ -18,7 +18,7 @@ function runJava(source:string,input:string,signal:AbortSignal,started:number):P
  return new Promise(resolve=>{
   const origin=new URL(javaOrigin).origin;
   if(origin===location.origin){resolve(result('UNAVAILABLE','','Java runner must be on the separate backend origin.',started));return;}
-  const frame=document.createElement('iframe');frame.title='Isolated Java execution';frame.hidden=true;
+  const frame=document.createElement('iframe');frame.title='Isolated Java execution';frame.style.cssText='position:fixed;width:1px;height:1px;left:-10000px;top:0;border:0;';frame.setAttribute('aria-hidden','true');
   frame.sandbox.add('allow-scripts','allow-same-origin');frame.allow='cross-origin-isolated';frame.referrerPolicy='no-referrer';
   // Chromium supports credentialless frames; no application credentials are sent to the runner.
   frame.setAttribute('credentialless','');
@@ -34,9 +34,9 @@ function runJava(source:string,input:string,signal:AbortSignal,started:number):P
    if(!allowed.includes(e.data.status)||typeof e.data.stdout!=='string'||typeof e.data.stderr!=='string')return;
    finish(result(e.data.status,e.data.stdout,e.data.stderr,started));
   }
-  const timer=window.setTimeout(()=>finish(result('TIMEOUT','','Java runtime startup or execution exceeded 180 seconds.',started)),180000);
+  const timer=window.setTimeout(()=>finish(result('TIMEOUT','','Java runtime startup or execution exceeded 180 seconds. Verify the Java runner is deployed and allowed by the backend CORS origins.',started)),180000);
   window.addEventListener('message',receive);signal.addEventListener('abort',abort,{once:true});
   if(signal.aborted){abort();return;}
-  frame.src=origin+'/browser-java/index.html';document.body.append(frame);
+  frame.src=origin+'/browser-java/index.html#'+encodeURIComponent(location.origin);document.body.append(frame);
  });
 }

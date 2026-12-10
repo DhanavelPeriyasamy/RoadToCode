@@ -1,5 +1,7 @@
 <!doctype html><html><head><meta charset="utf-8"><title>RoadToCode runtime verification</title></head><body><script type="module">
 import {runBrowser} from '/src/services/browserRunner.ts';
+import {validateCases} from '/src/services/practiceValidation.ts';
+window.checkPractice=(language,source,tests)=>validateCases(language,source,tests,new AbortController().signal,runBrowser);
 window.runPractice=(language,source,input)=>runBrowser(language,source,input,new AbortController().signal);
 window.stopPractice=async()=>{const c=new AbortController();const work=runBrowser('javascript','while(true) {}','',c.signal);setTimeout(()=>c.abort(),1000);return work;};
 </script></body></html>

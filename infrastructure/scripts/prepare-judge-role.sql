@@ -4,7 +4,7 @@
 GRANT USAGE ON SCHEMA public TO rtc_judge;
 GRANT SELECT ON judge_jobs TO rtc_judge;
 GRANT UPDATE (state,attempts,lease_until) ON judge_jobs TO rtc_judge;
-GRANT SELECT (id,problem_id,language,code,mode,custom_input) ON submissions TO rtc_judge;
+GRANT SELECT (id,problem_id,language,code,mode,custom_input,input_format) ON submissions TO rtc_judge;
 GRANT UPDATE (status,runtime_ms,memory_kb,passed_count,total_count,output,finished_at) ON submissions TO rtc_judge;
 GRANT SELECT (id,problem_id,input,expected_output) ON test_cases TO rtc_judge;
 GRANT INSERT (submission_id,test_case_id,verdict,runtime_ms) ON submission_results TO rtc_judge;

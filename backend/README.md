@@ -12,6 +12,6 @@ Run mvn spring-boot:run from this directory. Run mvn verify with an isolated dat
 
 Controllers expose REST contracts; services enforce business rules and transactions; repositories use parameterized SQL; DTOs enforce request validation; Spring Security verifies JWT access tokens and administrator permissions. Refresh credentials are hashed before persistence. Flyway owns database migrations.
 
-The submission service creates a durable judge job with its submission. The independent execution worker is not part of the API process. No endpoint executes arbitrary code or allows participants to assign verdicts.
+The API saves a submission and its judge job in a single transaction. Public cases include native input and display output; private cases are accessible only to authorized administrators and the restricted judge worker. GET /api/solved returns the account's completed problems. The independent execution worker is not part of the API process. No endpoint executes arbitrary code or allows participants to assign verdicts.
 
 See ../docs/API.md and ../docs/DATABASE.md for detailed contracts and schema.

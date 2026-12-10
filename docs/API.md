@@ -44,3 +44,7 @@ Contest registration closes when the contest starts; submissions require an acti
 Limits: 500 active problems, 100 recent submissions, 100 contests, 100 rankings and 100 discussions per response. Further pagination can be added as the library grows.
 
 Judge status returns workerRecentlySeen, queued and processing. A recent heartbeat indicates worker contact within 90 seconds. It is not a guarantee of successful execution. Problem creation accepts up to 100 cases and requires at least one public and one private case; additional cases are bounded transactionally.
+
+## Native practice inputs and solved history
+
+Public Example objects include practiceInput and practiceOutput. For imported structured cases, the values contain the native input representation and display output. An optional inputFormat field in POST /api/submissions accepts TYPED or JSON; omission preserves the legacy format. The worker resolves the stored per-submission format to the corresponding execution input. GET /api/solved returns authenticated users' distinct solved problem slugs from all accepted, fully evaluated submissions. It exposes no private case details.

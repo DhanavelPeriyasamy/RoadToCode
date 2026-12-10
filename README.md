@@ -75,7 +75,7 @@ RoadToCode uses a modular, service-oriented architecture. The web application is
 3. The judge claims the oldest eligible job using PostgreSQL row locking with SKIP LOCKED and a renewable lease. The attempt number prevents an expired worker from publishing stale results.
 4. A language-specific container compiles or validates the code. The compiled artifact is bounded and transported as base64.
 5. Each case runs in a fresh sandbox, receiving only the program artifact and that case's input. The expected answer remains with the trusted evaluator.
-6. The evaluator compares structured JSON, including exact large integers. It stops at the first failed case. Custom runs execute the supplied input without comparing an expected answer.
+6. The evaluator checks the program output against the stored answer, preserving exact numeric values. Native string and boolean output and supported list formats are accepted. It stops at the first failed case. Custom runs execute the supplied input without comparing an expected answer.
 7. The worker commits the verdict and per-case metadata atomically. The frontend polls for account submission updates. Accepted solutions contribute to analytics and rankings.
 
 Infrastructure errors are retried up to three attempts. Job leases recover interrupted work; an expired worker cannot overwrite a newer result. The worker heartbeat indicates recent connectivity, not a guarantee that every execution will succeed.
@@ -270,7 +270,7 @@ Database and execution integration tests require their documented environment fl
 
 ## Free browser-based practice
 
-Run code executes on the user's device with Runno WebAssembly/WASI (Python, C++, QuickJS JavaScript) and CheerpJ OpenJDK (Java). Java uses a fixed compiler bridge served by Render on a separate origin. No per-execution API key is required for browser practice. Private cases and official rankings remain server-side. Browser runs are not accepted submissions. See [browser execution](docs/BROWSER_EXECUTION.md) for runtime versions, input compatibility, attribution, isolation requirements and verification.
+Run code executes on the user's device with Runno WebAssembly/WASI (Python, C++, QuickJS JavaScript) and CheerpJ OpenJDK (Java). Java uses a fixed compiler bridge served by Render on a separate origin. Set the backend CORS_ORIGINS to the exact deployed frontend origin, and set VITE_API_URL (or VITE_JAVA_RUNNER_URL for the separate Java asset host) at frontend build time. No per-execution API key is required for browser practice. Private cases and official rankings remain server-side. Run checks every public example with ordinary typed input, and enables Submit only after all cases pass for the current source and language. Submit rechecks all public and private cases using the independent judge; only ACCEPTED results count as solved. Public input is converted to native scalar lines, ordered tuple arguments and length-prefixed arrays without altering stored test data. Exact output validation supports ordinary string/boolean/numeric results and structured lists. See [browser execution](docs/BROWSER_EXECUTION.md) for runtime versions, input compatibility, attribution, isolation requirements and verification.
 
 ## Deployment topology
 
@@ -283,7 +283,7 @@ Run code executes on the user's device with Runno WebAssembly/WASI (Python, C++,
 
 Vercel uses VITE_API_URL or the configured same-origin API rewrite. Render uses DATABASE_URL, DATABASE_USER, DATABASE_PASSWORD, JWT_SECRET and CORS_ORIGINS. Only the trusted judge receives its own JUDGE_DATABASE_URL, JUDGE_DATABASE_USER and JUDGE_DATABASE_PASSWORD. No database credentials or signing keys belong in frontend environment variables.
 
-The repository contains the application and worker implementation, deployment configuration and automated verification. Browser practice requires no execution server or per-execution credentials. The independent gVisor worker is optional and required only for verified submissions. When it is disconnected, the interface disables verified submission and preserves existing queued records. CI badges describe automated build/test results, not the availability of external hosting. See [deployment instructions](docs/DEPLOYMENT.md) for TLS configuration, role provisioning, runtime setup, cleanup and staging verification.
+RoadToCode has three application components: the React frontend, the Spring Boot API and the independent judge. Browser practice requires no execution server or per-execution credentials. The independent gVisor worker is required for Submit and verified solved status. When unavailable, the Submit action reports service unavailability without issuing a false accepted result. Existing queued records remain intact. CI badges describe automated build/test results, not the availability of external hosting. See [deployment instructions](docs/DEPLOYMENT.md) for TLS configuration, role provisioning, runtime setup, cleanup and staging verification.
 
 ## API overview
 
@@ -296,6 +296,7 @@ The repository contains the application and worker implementation, deployment co
 | POST /api/submissions | Queue full evaluation |
 | GET /api/submissions/{id} | Owner-scoped submission result |
 | GET /api/judge/status | Recent worker connectivity and aggregate queue state |
+| GET /api/solved | Authenticated, persistent list of solved problem slugs |
 | GET /api/analytics/me | Account-specific statistics |
 | GET /api/leaderboard | Server-computed rankings |
 | POST /api/admin/problems | Publish a challenge (administrator) |
@@ -305,7 +306,7 @@ See [full REST API reference](docs/API.md).
 
 ## Verification and operations
 
-The four GitHub Actions workflows are the release verification entry points. Frontend tests and production compilation validate client-side contracts; backend tests cover identity, ownership, protected operations and transactional persistence; judge tests cover numeric precision, isolation fixtures, worker fencing and retries, and API-to-worker evaluation on disposable PostgreSQL. CI executes trusted fixture programs under ordinary Docker on ephemeral runners; this is not a substitute for gVisor verification on the production runner.
+GitHub Actions checks the frontend, API, judge and browser runtimes. Browser tests exercise stdin, output, compilation errors and cancellation in Chromium. Frontend tests and production compilation validate client-side contracts; backend tests cover identity, ownership, protected operations and transactional persistence; judge tests cover numeric precision, isolation fixtures, worker fencing and retries, and API-to-worker evaluation on disposable PostgreSQL. CI executes trusted fixture programs under ordinary Docker on ephemeral runners; this is not a substitute for gVisor verification on the production runner.
 
 Optional local monitoring can be enabled with `docker compose --profile gateway --profile monitoring up -d --build`. The worker host has a cleanup timer and queue status SQL for operational inspection. Alert notifications require a separately configured notification integration.
 
@@ -325,7 +326,7 @@ Optional local monitoring can be enabled with `docker compose --profile gateway 
 
 **Dhanavel Periyasamy** — [GitHub](https://github.com/DhanavelPeriyasamy) · [LinkedIn](https://www.linkedin.com/in/dhanavelperiyasamy/)
 
-RoadToCode demonstrates full-stack engineering, Java development, relational data modeling, asynchronous job processing, containerized execution, security-conscious system design, CI/CD and operational tooling in a single portfolio application.
+RoadToCode is my coding practice and full-stack software engineering project. It combines a React workspace with a Java API, PostgreSQL and an independent execution worker.
 
 ## License
 

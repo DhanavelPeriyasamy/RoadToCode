@@ -31,7 +31,7 @@ public final class QueueRepository {
    }
    try(PreparedStatement s=c.prepareStatement("UPDATE submissions SET status='PROCESSING' WHERE id=?")){s.setObject(1,id);s.executeUpdate();}
    Job job;
-   try(PreparedStatement s=c.prepareStatement("SELECT problem_id,language,code,mode,custom_input FROM submissions WHERE id=?")){s.setObject(1,id);try(ResultSet r=s.executeQuery()){if(!r.next())throw new SQLException("Missing submission");job=new Job(id,attempt,r.getLong(1),Language.valueOf(r.getString(2)),r.getString(3),r.getString(4),r.getString(5));}}
+   try(PreparedStatement s=c.prepareStatement("SELECT problem_id,language,code,mode,custom_input,input_format FROM submissions WHERE id=?")){s.setObject(1,id);try(ResultSet r=s.executeQuery()){if(!r.next())throw new SQLException("Missing submission");job=new Job(id,attempt,r.getLong(1),Language.valueOf(r.getString(2)),r.getString(3),r.getString(4),r.getString(5),r.getString(6));}}
    c.commit();return Optional.of(job);
   }catch(Exception e){c.rollback();throw e;}}
  }

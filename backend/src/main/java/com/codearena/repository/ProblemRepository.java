@@ -1,6 +1,7 @@
 package com.codearena.repository;
 import com.codearena.dto.Contracts.*;
 import com.codearena.exception.ApiException;
+import com.codearena.service.TypedIo;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
@@ -12,12 +13,13 @@ public class ProblemRepository {
  public ProblemRepository(JdbcClient db,JdbcTemplate jdbc){this.db=db;this.jdbc=jdbc;}
  private record Row(long id,String slug,String title,String difficulty,List<String> tags,String description,List<String> constraints){}
  private Row row(ResultSet r,int n)throws SQLException{return new Row(r.getLong("id"),r.getString("slug"),r.getString("title"),r.getString("difficulty"),Arrays.asList((String[])r.getArray("tags").getArray()),r.getString("description"),Arrays.asList((String[])r.getArray("constraints").getArray()));}
- private Problem publicView(Row r){var examples=db.sql("SELECT input,expected_output AS output,explanation FROM test_cases WHERE problem_id=? AND NOT hidden ORDER BY id").param(r.id()).query(Example.class).list();return new Problem(r.id(),r.slug(),r.title(),r.difficulty(),r.tags(),r.description(),r.constraints(),examples);}
+ private Example example(Row r,String input,String output,String explanation){String format=TypedIo.format(r.description());return new Example(input,output,explanation,TypedIo.input(input,format),TypedIo.output(output,format));}
+ private Problem publicView(Row r){var examples=db.sql("SELECT input,expected_output AS output,explanation FROM test_cases WHERE problem_id=? AND NOT hidden ORDER BY id").param(r.id()).query((rs,n)->example(r,rs.getString("input"),rs.getString("output"),rs.getString("explanation"))).list();return new Problem(r.id(),r.slug(),r.title(),r.difficulty(),r.tags(),r.description(),r.constraints(),examples);}
  public List<Problem> all(){
   var rows=db.sql("SELECT * FROM problems WHERE active ORDER BY id LIMIT 500").query(this::row).list();
-  Map<Long,List<Example>> examples=new HashMap<>();
+  Map<Long,List<Example>> examples=new HashMap<>();Map<Long,Row> byId=new HashMap<>();for(Row row:rows)byId.put(row.id(),row);
   db.sql("SELECT t.problem_id,t.input,t.expected_output,t.explanation FROM test_cases t JOIN (SELECT id FROM problems WHERE active ORDER BY id LIMIT 500) p ON p.id=t.problem_id WHERE NOT t.hidden ORDER BY t.problem_id,t.id").query((r,n)->{
-   examples.computeIfAbsent(r.getLong("problem_id"),k->new ArrayList<>()).add(new Example(r.getString("input"),r.getString("expected_output"),r.getString("explanation")));return 1;
+   examples.computeIfAbsent(r.getLong("problem_id"),k->new ArrayList<>()).add(example(byId.get(r.getLong("problem_id")),r.getString("input"),r.getString("expected_output"),r.getString("explanation")));return 1;
   }).list();
   return rows.stream().map(r->new Problem(r.id(),r.slug(),r.title(),r.difficulty(),r.tags(),r.description(),r.constraints(),List.copyOf(examples.getOrDefault(r.id(),List.of())))).toList();
  }

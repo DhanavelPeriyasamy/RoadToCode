@@ -17,15 +17,16 @@ public class SubmissionRepository {
  public long active(long user){return db.sql("SELECT count(*) FROM submissions WHERE user_id=? AND status IN ('QUEUED','PROCESSING')").param(user).query(Long.class).single();}
  public long totalActive(){return db.sql("SELECT count(*) FROM judge_jobs WHERE state IN ('QUEUED','PROCESSING')").query(Long.class).single();}
  public void lockQueue(){db.sql("SELECT id FROM queue_control WHERE id=1 FOR UPDATE").query(Integer.class).single();}
- public void create(UUID id,long user,long problem,Long contest,SubmissionInput r,String mode){
-  db.sql("INSERT INTO submissions(id,user_id,problem_id,contest_id,language,code,mode,custom_input) VALUES(:id,:uid,:pid,:cid,:lang,:code,:mode,:input)")
-   .param("id",id).param("uid",user).param("pid",problem).param("cid",contest,Types.BIGINT).param("lang",r.language()).param("code",r.sourceCode()).param("mode",mode).param("input",mode.equals("RUN")?r.input():null,Types.VARCHAR).update();
+ public void create(UUID id,long user,long problem,Long contest,SubmissionInput r,String mode,String inputFormat){
+  db.sql("INSERT INTO submissions(id,user_id,problem_id,contest_id,language,code,mode,custom_input,input_format) VALUES(:id,:uid,:pid,:cid,:lang,:code,:mode,:input,:format)")
+   .param("id",id).param("uid",user).param("pid",problem).param("cid",contest,Types.BIGINT).param("lang",r.language()).param("code",r.sourceCode()).param("mode",mode).param("format",inputFormat).param("input",mode.equals("RUN")?r.input():null,Types.VARCHAR).update();
   db.sql("INSERT INTO judge_jobs(submission_id) VALUES(?)").param(id).update();
  }
  public JudgeStatus judgeStatus(){return db.sql("""
  SELECT COALESCE((SELECT last_seen>now()-interval '90 seconds' FROM judge_heartbeat WHERE id=1),false) AS worker_recently_seen,
  count(*) FILTER(WHERE state='QUEUED') AS queued,count(*) FILTER(WHERE state='PROCESSING') AS processing FROM judge_jobs
  """).query(JudgeStatus.class).single();}
+ public List<String> solved(long user){return db.sql("SELECT DISTINCT p.slug FROM submissions s JOIN problems p ON p.id=s.problem_id WHERE s.user_id=? AND s.mode='SUBMIT' AND s.status='ACCEPTED' AND s.passed_count=s.total_count AND s.total_count>0 ORDER BY p.slug").param(user).query(String.class).list();}
  public Analytics analytics(long user){return db.sql("""
  SELECT COUNT(*) AS submissions,COUNT(DISTINCT problem_id) AS attempted,
  COUNT(DISTINCT problem_id) FILTER (WHERE status='ACCEPTED') AS solved,

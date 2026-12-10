@@ -80,3 +80,9 @@ After deploying the updated backend, confirm Flyway V4 has created judge_heartbe
 ## Free browser practice
 
 Deploy the latest backend and frontend to distribute the browser runtime assets and isolation headers. No execution API credentials are necessary. See [browser execution](BROWSER_EXECUTION.md). The independent judge host is optional for practice but necessary for verified submissions.
+
+For the `road_to_code` deployment, confirm both hosting projects are linked to that repository. Set Render CORS_ORIGINS to the actual Vercel production URL (retain any other approved origins separated by commas). VITE_API_URL must be the Render HTTPS origin. Never put database credentials or JWT secrets on Vercel.
+
+## Native input upgrade
+
+Deploy the API before the frontend. Flyway V6 adds input_format to submissions, preserving all older rows with the default format. Before starting the independent worker, apply the current restricted role grants, rebuild its language images (including the JavaScript readline preload), and rebuild the worker image. The updated worker must be running for private evaluation. See [browser execution](BROWSER_EXECUTION.md).

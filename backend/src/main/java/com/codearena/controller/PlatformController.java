@@ -22,6 +22,7 @@ public class PlatformController {
  @DeleteMapping("/bookmarks/{slug}") @ResponseStatus(HttpStatus.NO_CONTENT) public void unbookmark(@AuthenticationPrincipal Jwt jwt,@PathVariable String slug){problems.bookmark(PrincipalIds.id(jwt),slug,false);}
  @PostMapping("/submissions") @ResponseStatus(HttpStatus.ACCEPTED) public Submission submit(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody SubmissionInput input){return submissions.enqueue(PrincipalIds.id(jwt),input,"SUBMIT",null);}
  @PostMapping("/code/run") @ResponseStatus(HttpStatus.ACCEPTED) public Submission run(@AuthenticationPrincipal Jwt jwt,@Valid @RequestBody SubmissionInput input){return submissions.enqueue(PrincipalIds.id(jwt),input,"RUN",null);}
+ @GetMapping("/solved") public List<String> solved(@AuthenticationPrincipal Jwt jwt){return submissions.solved(PrincipalIds.id(jwt));}
  @GetMapping("/submissions/me") public List<Submission> mine(@AuthenticationPrincipal Jwt jwt){return submissions.mine(PrincipalIds.id(jwt));}
  @GetMapping("/submissions/{id}") public Submission one(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id){return submissions.one(PrincipalIds.id(jwt),id);}
  @GetMapping("/contests") public List<Contest> contests(){return contests.all();}

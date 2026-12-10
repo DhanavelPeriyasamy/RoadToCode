@@ -14,8 +14,8 @@ public final class Evaluator {
   if(run){Execution r=executor.run(job.language(),compiled.stdout(),job.customInput()==null?"":job.customInput());return new Evaluation(r.verdict(),r.runtimeMs(),null,null,limit(r.stdout()+(r.stderr().isBlank()?"":"\n"+r.stderr())),List.of());}
   List<CaseResult> results=new ArrayList<>();int passed=0;long maximum=0;Verdict overall=Verdict.ACCEPTED;
   for(Test t:tests){
-   Execution r=executor.run(job.language(),compiled.stdout(),t.input());maximum=Math.max(maximum,r.runtimeMs());
-   Verdict v=r.verdict()==Verdict.COMPLETED?(JsonOutput.matches(t.expected(),r.stdout())?Verdict.ACCEPTED:Verdict.WRONG_ANSWER):r.verdict();
+   Execution r=executor.run(job.language(),compiled.stdout(),TypedIo.input(t.input(),job.inputFormat()));maximum=Math.max(maximum,r.runtimeMs());
+   Verdict v=r.verdict()==Verdict.COMPLETED?((JsonOutput.matches(t.expected(),r.stdout())||(!"JSON".equals(job.inputFormat())&&TypedIo.naturalMatches(t.expected(),r.stdout())))?Verdict.ACCEPTED:Verdict.WRONG_ANSWER):r.verdict();
    results.add(new CaseResult(t.id(),v,r.runtimeMs()));if(v==Verdict.ACCEPTED)passed++;else if(overall==Verdict.ACCEPTED)overall=v;
    // Stop on the first failure; avoid multiplying resource exhaustion by all cases.
    if(v!=Verdict.ACCEPTED)break;
