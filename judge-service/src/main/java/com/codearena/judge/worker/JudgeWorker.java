@@ -5,13 +5,14 @@ import java.util.List;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 public final class JudgeWorker {
+ private long lastPulse=0;
  private final QueueRepository queue;private final Evaluator evaluator;
  public JudgeWorker(QueueRepository queue,Evaluator evaluator){this.queue=queue;this.evaluator=evaluator;}
  public boolean once()throws Exception{
-  var next=queue.claim();if(next.isEmpty())return false;Job job=next.get();
+  pulse();var next=queue.claim();if(next.isEmpty())return false;Job job=next.get();
   AtomicBoolean leaseLost=new AtomicBoolean(false);
   try(var timer=Executors.newSingleThreadScheduledExecutor();var executor=Executors.newVirtualThreadPerTaskExecutor()){
-   var heartbeat=timer.scheduleAtFixedRate(()->{try{if(!queue.renew(job))leaseLost.set(true);}catch(Exception e){leaseLost.set(true);}},20,20,TimeUnit.SECONDS);
+   var heartbeat=timer.scheduleAtFixedRate(()->{try{if(!queue.renew(job))leaseLost.set(true);else queue.heartbeat();}catch(Exception e){leaseLost.set(true);}},20,20,TimeUnit.SECONDS);
    Future<Evaluation> task=executor.submit(()->evaluator.evaluate(job,job.mode().equals("RUN")?List.of():queue.tests(job)));
    try{
     long deadline=System.nanoTime()+TimeUnit.MINUTES.toNanos(8);
@@ -22,6 +23,7 @@ public final class JudgeWorker {
    finally{heartbeat.cancel(true);}
   }
  }
+ private void pulse()throws java.sql.SQLException{long now=System.nanoTime();if(lastPulse==0||now-lastPulse>=TimeUnit.SECONDS.toNanos(20)){queue.heartbeat();lastPulse=now;}}
  public void run()throws InterruptedException{
   while(!Thread.currentThread().isInterrupted()){
    try{if(!once())Thread.sleep(1500);}

@@ -13,6 +13,7 @@ import java.util.*;
 public class PlatformController {
  private final ProblemService problems;private final ContestService contests;private final SubmissionService submissions;private final DiscussionRepository discussions;
  public PlatformController(ProblemService problems,ContestService contests,SubmissionService submissions,DiscussionRepository discussions){this.problems=problems;this.contests=contests;this.submissions=submissions;this.discussions=discussions;}
+ @GetMapping("/judge/status") public JudgeStatus judgeStatus(){return submissions.judgeStatus();}
  @GetMapping("/health") public Map<String,String> health(){return Map.of("status","UP");}
  @GetMapping("/problems") public List<Problem> problems(){return problems.list();}
  @GetMapping("/problems/{slug}") public Problem problem(@PathVariable String slug){return problems.one(slug);}

@@ -22,6 +22,10 @@ public class SubmissionRepository {
    .param("id",id).param("uid",user).param("pid",problem).param("cid",contest,Types.BIGINT).param("lang",r.language()).param("code",r.sourceCode()).param("mode",mode).param("input",mode.equals("RUN")?r.input():null,Types.VARCHAR).update();
   db.sql("INSERT INTO judge_jobs(submission_id) VALUES(?)").param(id).update();
  }
+ public JudgeStatus judgeStatus(){return db.sql("""
+ SELECT COALESCE((SELECT last_seen>now()-interval '90 seconds' FROM judge_heartbeat WHERE id=1),false) AS worker_recently_seen,
+ count(*) FILTER(WHERE state='QUEUED') AS queued,count(*) FILTER(WHERE state='PROCESSING') AS processing FROM judge_jobs
+ """).query(JudgeStatus.class).single();}
  public Analytics analytics(long user){return db.sql("""
  SELECT COUNT(*) AS submissions,COUNT(DISTINCT problem_id) AS attempted,
  COUNT(DISTINCT problem_id) FILTER (WHERE status='ACCEPTED') AS solved,

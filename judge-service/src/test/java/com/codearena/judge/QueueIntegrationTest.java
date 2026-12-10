@@ -9,7 +9,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @EnabledIfEnvironmentVariable(named="RTC_QUEUE_TEST",matches="true")
 class QueueIntegrationTest {
  private String url=System.getenv("RTC_TEST_DB_URL"),user=System.getenv("RTC_TEST_DB_USER"),password=System.getenv("RTC_TEST_DB_PASSWORD");
- private QueueRepository repo=new QueueRepository(url,user,password);
+ private QueueRepository repo=new QueueRepository(url,System.getenv().getOrDefault("RTC_JUDGE_TEST_USER",user),System.getenv().getOrDefault("RTC_JUDGE_TEST_PASSWORD",password));
  private Connection connection()throws SQLException{return DriverManager.getConnection(url,user,password);}
  private void sql(String sql,Object... values)throws SQLException{try(Connection c=connection();PreparedStatement s=c.prepareStatement(sql)){for(int i=0;i<values.length;i++)s.setObject(i+1,values[i]);s.executeUpdate();}}
  private Object value(String sql,Object... values)throws SQLException{try(Connection c=connection();PreparedStatement s=c.prepareStatement(sql)){for(int i=0;i<values.length;i++)s.setObject(i+1,values[i]);try(ResultSet r=s.executeQuery()){assertTrue(r.next());return r.getObject(1);}}}

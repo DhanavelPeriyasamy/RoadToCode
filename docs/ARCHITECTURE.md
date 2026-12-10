@@ -21,3 +21,5 @@ Compilation uses a language-specific sandbox. A bounded base64-encoded artifact 
 Limits: 64 KiB source, 64 KiB output (stdout and stderr each), 30-second compile, 8-second per-case wall deadline, 8-minute job deadline, 512 MiB compile / 256 MiB execute, one CPU, 64 PIDs, bounded tmpfs. Runtime is observed wall time including container start; peak memory is not measured. User code is never executed by the web/API host.
 
 Local Compose includes optional gateway and HTTP availability monitoring. Production frontend, API and database remain separate from the dedicated execution host. See [deployment](DEPLOYMENT.md) and [security](SECURITY.md).
+
+The heartbeat API exposes only aggregate queue counts and recent worker contact. Problem library listing uses two bounded database queries rather than one query per problem. Administration enforces a maximum of 100 cases under row-level locking.

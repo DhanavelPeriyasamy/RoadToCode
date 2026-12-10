@@ -50,7 +50,7 @@ public final class DockerSandbox {
      String[] fields=state.split("\\|",-1);
      if(fields.length!=4||!fields[0].equals("exited")||!fields[3].isEmpty())throw new IOException("Sandbox failed to start or exit cleanly");
      int code=Integer.parseInt(fields[2]);if(p.exitValue()!=code)throw new IOException("Docker attach failed");
-     Verdict verdict=fields[1].equals("true")?Verdict.MEMORY_LIMIT_EXCEEDED:code==0?Verdict.COMPLETED:compile?Verdict.COMPILATION_ERROR:code==124?Verdict.TIME_LIMIT_EXCEEDED:Verdict.RUNTIME_ERROR;
+     Verdict verdict=fields[1].equals("true")?Verdict.MEMORY_LIMIT_EXCEEDED:code==0?Verdict.COMPLETED:compile?Verdict.COMPILATION_ERROR:Verdict.RUNTIME_ERROR;
      return new Execution(verdict,stdout,stderr,elapsed);
     }finally{if(p.isAlive())p.destroyForcibly();p.getInputStream().close();p.getErrorStream().close();p.getOutputStream().close();}
    }

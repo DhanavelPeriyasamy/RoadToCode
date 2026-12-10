@@ -74,3 +74,5 @@ Use `docker compose --profile gateway --profile monitoring up -d --build`. The o
 ## Rollback
 
 Stop the dedicated worker with docker compose --env-file .env.judge -f docker-compose.judge.yml down. In-flight jobs recover through expiring leases when a compatible worker returns; no database deletion is needed. Redeploy the previous known-good application commit if necessary. Preserve the imported production problems and submissions.
+
+After deploying the updated backend, confirm Flyway V4 has created judge_heartbeat before applying the judge grants. The public /api/judge/status endpoint reports recent worker contact and queue counts. A false workerRecentlySeen is expected until the dedicated worker connects. The API continues to store queued submissions. The judge CI runs cross-service tests only on disposable PostgreSQL; verify the actual gVisor runtime separately.

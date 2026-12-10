@@ -5,6 +5,7 @@ Base path: /api. JSON requests and responses. Private routes use Authorization: 
 | Method | Path | Access |
 | --- | --- | --- |
 | GET | /health | Public |
+| GET | /judge/status | Public aggregate worker connectivity and queue counts |
 | POST | /auth/register | Public |
 | POST | /auth/login | Public |
 | POST | /auth/refresh | Public, valid refresh token |
@@ -41,3 +42,5 @@ Submission requests require problemId, language and sourceCode. Custom runs also
 Contest registration closes when the contest starts; submissions require an active contest, registration and problem membership. Scores count accepted solutions once per problem, with elapsed minutes and username as tie-breakers.
 
 Limits: 500 active problems, 100 recent submissions, 100 contests, 100 rankings and 100 discussions per response. Further pagination can be added as the library grows.
+
+Judge status returns workerRecentlySeen, queued and processing. A recent heartbeat indicates worker contact within 90 seconds. It is not a guarantee of successful execution. Problem creation accepts up to 100 cases and requires at least one public and one private case; additional cases are bounded transactionally.

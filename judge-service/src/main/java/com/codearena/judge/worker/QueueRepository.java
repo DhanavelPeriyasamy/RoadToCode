@@ -8,6 +8,9 @@ public final class QueueRepository {
  private Connection open()throws SQLException{
   Properties props=new Properties();props.setProperty("user",user);props.setProperty("password",password);props.setProperty("connectTimeout","10");props.setProperty("socketTimeout","20");return DriverManager.getConnection(url,props);
  }
+ public void heartbeat()throws SQLException{
+  try(Connection c=open();PreparedStatement s=c.prepareStatement("UPDATE judge_heartbeat SET last_seen=now() WHERE id=1")){if(s.executeUpdate()!=1)throw new SQLException("Judge heartbeat schema unavailable");}
+ }
  public Optional<Job> claim()throws SQLException{
   try(Connection c=open()){c.setAutoCommit(false);try{
    try(PreparedStatement s=c.prepareStatement("""

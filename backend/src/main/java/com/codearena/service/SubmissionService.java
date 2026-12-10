@@ -23,6 +23,7 @@ public class SubmissionService {
  }
  public List<Submission> mine(long user){return repo.mine(user);}
  public Submission one(long user,UUID id){return repo.owned(user,id);}
+ public JudgeStatus judgeStatus(){return repo.judgeStatus();}
  public Analytics analytics(long user){return repo.analytics(user);}
  public List<Rank> rankings(){return repo.rankings();}
 }
