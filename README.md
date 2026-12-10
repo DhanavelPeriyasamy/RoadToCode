@@ -262,6 +262,10 @@ mvn -B -f judge-service/pom.xml verify
 
 Database and execution integration tests require their documented environment flags and disposable infrastructure. Ordinary Maven runs may skip those tests when prerequisites are absent. Never use production Neon for integration tests. GitHub Actions supplies the disposable database, real API and trusted fixture execution environment.
 
+## Free browser-based practice
+
+Run code executes on the user's device with Runno WebAssembly/WASI (Python, C++, QuickJS JavaScript) and CheerpJ OpenJDK (Java). Java uses a fixed compiler bridge served by Render on a separate origin. No per-execution API key is required for browser practice. Private cases and official rankings remain server-side. Browser runs are not accepted submissions. See [browser execution](docs/BROWSER_EXECUTION.md) for runtime versions, input compatibility, attribution, isolation requirements and verification.
+
 ## Hosted code execution with Judge0
 
 The Spring Boot backend includes an opt-in Judge0 CE adapter with bounded asynchronous polling, a durable daily case reservation limit, fenced queue leases and local expected-output comparison. It sends source code and execution inputs to the provider, never expected answers. Compiler versions, pricing and execution isolation depend on the provider. Set JUDGE0_ENABLED, JUDGE0_API_KEY and JUDGE0_DAILY_CASE_LIMIT on Render after reviewing provider terms and costs. See [hosted execution setup](docs/JUDGE0.md).

@@ -5,4 +5,4 @@ export const codeTemplates: Record<Language,string> = {
   "cpp": "#include <iostream>\n#include <string>\nusing namespace std;\n\nint main() {\n    // Read JSON from standard input and print one JSON value.\n    // Write your solution here.\n    return 0;\n}\n",
   "javascript": "const fs = require('fs');\nconst input = fs.readFileSync(0, 'utf8');\n// Parse JSON with care for large integers; output one JSON value.\n// Write your solution here.\n"
 };
-export const languageNames: Record<Language,string> = {java:'Java',python:'Python',cpp:'C++',javascript:'JavaScript (Node.js)'};
+export const languageNames: Record<Language,string> = {java:'Java',python:'Python',cpp:'C++',javascript:'JavaScript'};

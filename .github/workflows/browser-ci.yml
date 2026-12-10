@@ -1,0 +1,58 @@
+name: Browser execution CI
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**','backend/src/main/java/com/codearena/browser/**','backend/src/main/java/com/codearena/config/SecurityConfig.java','backend/src/main/resources/static/browser-java/**','.github/workflows/browser-ci.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: roadtocode
+          POSTGRES_USER: roadtocode
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U roadtocode -d roadtocode"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      DATABASE_URL: jdbc:postgresql://localhost:5432/roadtocode
+      DATABASE_USER: roadtocode
+      DATABASE_PASSWORD: ci-only-postgres-password
+      JWT_SECRET: ci-only-jwt-signing-key-32-bytes-minimum-not-production
+      VITE_API_URL: http://127.0.0.1:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm run install:frontend
+      - run: npm run build
+      - name: Start backend serving fixed Java runner assets
+        run: |
+          mvn -B -f backend/pom.xml -DskipTests package
+          java -jar backend/target/roadtocode-backend-0.2.0-SNAPSHOT.jar > "$RUNNER_TEMP/rtc-api.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8080/actuator/health >/dev/null; then break; fi
+            sleep 2
+          done
+          curl --fail --silent http://127.0.0.1:8080/browser-java/bridge.jar -o /tmp/bridge.jar
+      - working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - working-directory: frontend
+        run: npx playwright test
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-test-results
+          path: frontend/test-results

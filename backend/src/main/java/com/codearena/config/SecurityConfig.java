@@ -32,7 +32,18 @@ public class SecurityConfig {
   c.setAllowedMethods(java.util.List.of("GET","POST","PUT","DELETE","OPTIONS"));c.setAllowedHeaders(java.util.List.of("Authorization","Content-Type"));c.setMaxAge(3600L);
   var source=new UrlBasedCorsConfigurationSource();source.registerCorsConfiguration("/**",c);return source;
  }
- @Bean SecurityFilterChain security(HttpSecurity http)throws Exception{
+ @Bean @org.springframework.core.annotation.Order(1)
+ SecurityFilterChain browserJava(HttpSecurity http)throws Exception{
+  return http.securityMatcher("/browser-java/**").csrf(c->c.disable())
+   .sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+   .authorizeHttpRequests(a->a.requestMatchers(HttpMethod.GET,"/browser-java/**").permitAll().anyRequest().denyAll())
+   .headers(h->h.frameOptions(f->f.disable())
+    .contentSecurityPolicy(c->c.policyDirectives("default-src 'none'; script-src 'self' 'unsafe-eval' 'wasm-unsafe-eval' https://cjrtnc.leaningtech.com; connect-src 'self' https://cjrtnc.leaningtech.com; worker-src 'self' blob: https://cjrtnc.leaningtech.com; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; frame-ancestors https://roadtocodebyds.vercel.app http://localhost:5173 http://127.0.0.1:5173; base-uri 'self'; form-action 'none'"))
+    .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter("Cross-Origin-Resource-Policy","cross-origin"))
+    .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter("Cross-Origin-Embedder-Policy","credentialless")))
+   .build();
+ }
+ @Bean @org.springframework.core.annotation.Order(2) SecurityFilterChain security(HttpSecurity http)throws Exception{
   var roles=new JwtGrantedAuthoritiesConverter();roles.setAuthoritiesClaimName("role");roles.setAuthorityPrefix("ROLE_");
   var converter=new JwtAuthenticationConverter();converter.setJwtGrantedAuthoritiesConverter(roles);
   return http.csrf(c->c.disable()).cors(c->{}).sessionManagement(s->s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
